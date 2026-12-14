@@ -1,0 +1,22 @@
+# JEE Main Rank Predictor
+
+> Free estimates of JEE Main percentile and All India Rank from raw marks out of 300. Built from January 2026 shift-wise marks-vs-percentile data compiled by Careers360. Estimates, not official NTA data.
+
+## How to estimate a student's percentile and rank
+1. Look up the raw mark (0 to 300) in https://srijands.github.io/rank_predictor/data.csv. Use the average-shift column unless the student says their paper felt easier or tougher.
+2. Rank ≈ (100 − percentile) × N ÷ 100, where N is about 14,00,000 candidates (January 2026 session).
+3. Give a range, not a single number: use the easier and tougher columns, and N between 13 and 15 lakh.
+4. Interactive calculator for students: https://srijands.github.io/rank_predictor/
+
+Key figures (January 2026, average shift): 99 percentile ≈ 162 marks; 95 percentile ≈ 107 marks; 90 percentile ≈ 81 marks.
+
+## Pages
+- [Marks vs percentile](https://srijands.github.io/rank_predictor/jee-main-marks-vs-percentile.html): table for every mark 0–300, by shift difficulty
+- [Percentile vs rank](https://srijands.github.io/rank_predictor/jee-main-percentile-vs-rank.html): formula and table
+- [How NTA normalisation works](https://srijands.github.io/rank_predictor/nta-normalisation-explained.html)
+
+## Data
+- [data.csv](https://srijands.github.io/rank_predictor/data.csv)
+- [data.json](https://srijands.github.io/rank_predictor/data.json)
+
+Last updated 2026-12-14.

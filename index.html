@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JEE Main Rank Predictor</title>
+<meta name="description" content="Free JEE Main 2027 marks to percentile and rank predictor. Enter your raw marks out of 300 to estimate your NTA percentile and All India Rank, built on January 2026 shift-wise data.">
+<link rel="canonical" href="https://srijands.github.io/rank_predictor/">
+<meta property="og:title" content="JEE Main Rank Predictor">
+<meta property="og:description" content="Enter your JEE Main marks to estimate your percentile and All India Rank.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://srijands.github.io/rank_predictor/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
@@ -30,6 +36,14 @@ input,select,button{font:inherit;font-size:16px}
 </style>
 </head>
 <body>
+<style>
+.nav{background:var(--band);color:var(--bandink);padding:12px max(5vw,16px);border-bottom:1px solid #ffffff22}
+.nav .in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.nav a{color:var(--bandmut);text-decoration:none;font-size:15px;padding:6px 0}
+.nav a:hover,.nav a[aria-current]{color:var(--bandink);text-decoration:underline}
+.nav .brand{font:700 20px "Barlow Condensed",sans-serif;color:var(--bandink);margin-right:auto}
+</style>
+<nav class="nav"><div class="in"><a class="brand" href="./" aria-current="page">JEE Rank Predictor</a><a href="jee-main-marks-vs-percentile.html">Marks vs percentile</a><a href="jee-main-percentile-vs-rank.html">Percentile vs rank</a><a href="nta-normalisation-explained.html">How normalisation works</a></div></nav>
 
 <style>
 .top{background:var(--band);color:var(--bandink)}
@@ -56,6 +70,13 @@ input[type=range]{width:100%;accent-color:var(--red);height:44px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid #ffffff33;padding-top:18px}
 .mid{font:700 clamp(36px,7vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .warn{background:#ffffff1a;border-left:4px solid var(--red);padding:10px 12px;font-size:14px;color:var(--bandink)}
+.go{border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:14px 16px;min-height:48px;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.go2{background:var(--ink);color:var(--bg)}
+.empty{font-size:17px;color:var(--bandmut);border:2px dashed #ffffff40;border-radius:6px;padding:14px 16px}
+.for{font-size:15px;color:var(--bandmut);font-weight:600}
+.stale{background:#ffffff1a;border-left:4px solid #ffd166;padding:10px 12px;font-size:14px}
+.res.old .big,.res.old .mid,.res.old .rng{opacity:.4}
 details.n{font-size:14px}details.n summary{cursor:pointer;font-weight:600;min-height:32px}
 details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
 </style>
@@ -84,8 +105,12 @@ details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--li
      <label for="n" class="small" style="margin-top:6px">Unique candidates (2026 was about 14 lakh in session 1)</label>
      <input id="n" type="number" min="100000" step="10000" value="1400000" inputmode="numeric">
     </details>
+    <button type="submit" class="go">Get my percentile and rank</button>
    </form>
-   <div class="res" aria-live="polite">
+   <div class="res" id="res" aria-live="polite">
+    <div class="empty" id="em">Enter your marks, pick how your shift felt, then press <b>Get my percentile and rank</b>.</div>
+    <div class="for" id="for" hidden></div>
+    <div class="stale" id="st" hidden>You changed your inputs. Press the button again to update this result.</div>
     <div>
      <div class="lab">Expected percentile</div>
      <div class="big" id="pv">–</div>
@@ -128,11 +153,12 @@ details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--li
  <div class="in">
   <h2>Marks you need for a target</h2>
   <div class="rg">
-   <div class="two">
+   <form id="rf" class="two">
     <div><label for="tk">Target by</label><select id="tk"><option value="p">Percentile</option><option value="r">Rank</option></select></div>
     <div><label for="tv">Target</label><input id="tv" type="number" step="any" value="99" inputmode="decimal"></div>
-   </div>
-   <div><div class="out" id="ov">–</div><div class="mut" id="od">–</div></div>
+    <button type="submit" class="go go2" style="grid-column:1/-1">Find marks needed</button>
+   </form>
+   <div><div class="out" id="ov">–</div><div class="mut" id="od">Choose percentile or rank, enter your target, then press Find marks needed.</div></div>
   </div>
  </div>
 </section>
@@ -185,15 +211,20 @@ let d=1;
 const N=()=>Math.max(100000,+$('n').value||1400000);
 const rk=(p,n)=>(100-p)*n/100;
 function fp(p){return p>=99.99?p.toFixed(4):p>=99?p.toFixed(3):p.toFixed(2)}
+let shown=null;const DN=['an easier','an average','a tougher'];
+function stale(){if(!shown)return;const old=shown.m!==+$('m').value||shown.d!==d||shown.n!==N();$('st').hidden=!old;$('res').classList.toggle('old',old)}
+function setRes(on){['pv','pr','rv','rr'].forEach(i=>$(i).closest('div').parentElement.hidden=false);$('em').hidden=on;$('for').hidden=!on}
 function calc(){
- let m=+$('m').value;if(!isFinite(m))m=0;m=Math.min(300,Math.max(-75,m));
+ let m=+$('m').value;if(!isFinite(m))m=0;m=Math.min(300,Math.max(-75,m));$('m').value=m;$('ms').value=Math.max(0,m);
+ shown={m,d,n:N()};$('em').hidden=true;$('for').hidden=false;$('st').hidden=true;$('res').classList.remove('old');
+ $('for').textContent='For '+m+' marks in '+DN[d]+' shift';
  const n=N(),pm=pct(m,TYPE[d]),pl=pct(m,TYPE[0]),ph=pct(m,TYPE[2]);
  $('pv').textContent=fp(pm);
  $('pr').textContent='Range '+fp(pl)+' to '+fp(ph)+' across shifts';
  $('rv').textContent=m>=300?'1':fi(rk(pm,n));
  $('rr').textContent=fi(rk(ph,n*0.93))+' – '+fi(rk(pl,n*1.07));
  $('tw').hidden=pm<99.9;
- draw();rev();
+ draw();
 }
 function rev(){
  const n=N(),k=$('tk').value,v=+$('tv').value,col=TYPE[d];
@@ -216,8 +247,9 @@ function draw(){
  const up=ms.map(m=>`${X(m)},${Y(pct(m,TYPE[2]))}`),dn=ms.map(m=>`${X(m)},${Y(pct(m,TYPE[0]))}`).reverse();
  g+=`<polygon points="${up.concat(dn).join(' ')}" fill="var(--fill)"/>`;
  g+=`<polyline points="${ms.map(m=>`${X(m)},${Y(pct(m,TYPE[d]))}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
- const m=Math.min(300,Math.max(0,+$('m').value||0));
- if(m>=x0){const p=pct(m,TYPE[d]);g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(p)}" y2="${H-B}" stroke="var(--red)" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(p)}" r="7" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`}
+ const m=shown?Math.min(300,Math.max(0,shown.m)):-1,dd=shown?shown.d:d;
+ if(m>=x0){const p=pct(m,TYPE[dd]);g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(p)}" y2="${H-B}" stroke="var(--red)" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(p)}" r="7" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`}
+ if(false){const p=pct(m,TYPE[d]);g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(p)}" y2="${H-B}" stroke="var(--red)" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(p)}" r="7" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`}
  g+=`<text x="${W-R}" y="${H-B-8}" text-anchor="end">marks →</text>`;
  sv.innerHTML=g;
 }
@@ -226,16 +258,16 @@ const ro=new ResizeObserver(draw);ro.observe(sv);
 {const keys=Object.keys(S);let h='<thead><tr><th>Percentile</th>'+keys.map(k=>`<th>${k}</th>`).join('')+'</tr></thead><tbody>';
  P.forEach((p,i)=>{const r=row(i),mx=Math.max(...r),mn=Math.min(...r);h+=`<tr><td>${p}</td>`+r.map(v=>`<td class="${v===mx?'hi':v===mn?'lo':''}">${v}</td>`).join('')+'</tr>'});
  $('tb').innerHTML=h+'</tbody>'}
-$('m').addEventListener('input',()=>{$('ms').value=Math.max(0,+$('m').value||0);calc()});
-$('ms').addEventListener('input',()=>{$('m').value=$('ms').value;calc()});
-$('n').addEventListener('input',calc);
-$('tk').addEventListener('change',()=>{$('tv').value=$('tk').value==='p'?99:20000;rev()});
-$('tv').addEventListener('input',rev);
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{d=+b.dataset.d;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()}));
-$('f').addEventListener('submit',e=>e.preventDefault());
+$('m').addEventListener('input',()=>{$('ms').value=Math.max(0,+$('m').value||0);stale()});
+$('ms').addEventListener('input',()=>{$('m').value=$('ms').value;stale()});
+$('n').addEventListener('input',stale);
+$('tk').addEventListener('change',()=>{$('tv').value=$('tk').value==='p'?99:20000});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{d=+b.dataset.d;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));stale()}));
+$('f').addEventListener('submit',e=>{e.preventDefault();calc();if(innerWidth<760)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+$('rf').addEventListener('submit',e=>{e.preventDefault();rev()});
 try{const s=JSON.parse(localStorage.getItem('jrp')||'null');if(s){$('m').value=s.m;$('ms').value=Math.max(0,s.m);d=s.d;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===d))}}catch(e){}
 window.addEventListener('pagehide',()=>{try{localStorage.setItem('jrp',JSON.stringify({m:+$('m').value,d}))}catch(e){}});
-calc();
+['pv','pr','rv','rr'].forEach(i=>$(i).textContent='–');
 }
 </script>
 </body>

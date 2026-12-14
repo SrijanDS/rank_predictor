@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://srijands.github.io/rank_predictor/sitemap.xml
