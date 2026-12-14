@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEE Main Rank Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE: calm, exact, exam-hall practical
+   IDEA: an NTA scorecard / OMR sheet: deep ink-blue form, red registration marks
+   PICTURE: the live result, large, beside the marks input; then the marks→percentile curve
+   COLOUR and TYPE: ink blue field, white sheet, OMR red accent; Barlow Condensed figures, Source Sans 3 text
+   LAYOUT: blue band with inputs + result, white bands below for curve, reverse tool, data */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1230);--ink:light-dark(#152046,#e6e9f5);--mut:light-dark(#56607e,#9aa3c2);
+--band:light-dark(#1d2b6e,#121b48);--bandink:#ffffff;--bandmut:#b9c2ea;
+--red:light-dark(#c8324a,#ff7f91);--line:light-dark(#dfe3ef,#263066);--soft:light-dark(#f3f5fb,#151d45);--fill:light-dark(#f8d9de,#3a2036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:30px}.mut{color:var(--mut)}.small{font-size:14px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+input,select,button{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bandink)}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{color:var(--bandmut);max-width:60ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--bg);color:var(--ink);border-radius:6px;padding:20px;display:grid;gap:18px;position:relative}
+.sheet::before,.sheet::after{content:"";position:absolute;top:10px;width:14px;height:6px;background:var(--red)}
+.sheet::before{left:10px}.sheet::after{right:10px}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.num{display:flex;gap:10px;align-items:center}
+.num input[type=number]{width:120px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:700 28px "Barlow Condensed",sans-serif}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:10px 6px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+.res{display:grid;gap:22px}
+.big{font:700 clamp(64px,13vw,112px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lab{font-size:15px;color:var(--bandmut);font-weight:600}
+.rng{font-size:17px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid #ffffff33;padding-top:18px}
+.mid{font:700 clamp(36px,7vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.warn{background:#ffffff1a;border-left:4px solid var(--red);padding:10px 12px;font-size:14px;color:var(--bandink)}
+details.n{font-size:14px}details.n summary{cursor:pointer;font-weight:600;min-height:32px}
+details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+</style>
+<section class="band top">
+ <div class="in">
+  <h1>Your JEE Main marks, as a percentile and a rank</h1>
+  <p>Built on the January 2026 shift-wise marks-vs-percentile data. Enter your raw score out of 300 and how your paper felt.</p>
+  <div class="grid">
+   <form class="sheet" id="f" autocomplete="off">
+    <div>
+     <label for="m">Raw marks (out of 300)</label>
+     <div class="num"><input id="m" type="number" min="-75" max="300" step="1" value="162" inputmode="numeric"><span class="mut small">+4 correct, −1 wrong</span></div>
+     <input id="ms" type="range" min="0" max="300" step="1" value="162" aria-label="Marks slider">
+    </div>
+    <div>
+     <label id="dl">How did your shift feel?</label>
+     <div class="seg" role="group" aria-labelledby="dl">
+      <button type="button" data-d="0" aria-pressed="false">Easier</button>
+      <button type="button" data-d="1" aria-pressed="true">Average</button>
+      <button type="button" data-d="2" aria-pressed="false">Tougher</button>
+     </div>
+     <div class="hint">In an easier shift everyone scores more, so the same marks earn a lower percentile.</div>
+    </div>
+    <details class="n">
+     <summary>Candidates who appear</summary>
+     <label for="n" class="small" style="margin-top:6px">Unique candidates (2026 was about 14 lakh in session 1)</label>
+     <input id="n" type="number" min="100000" step="10000" value="1400000" inputmode="numeric">
+    </details>
+   </form>
+   <div class="res" aria-live="polite">
+    <div>
+     <div class="lab">Expected percentile</div>
+     <div class="big" id="pv">–</div>
+     <div class="rng" id="pr">–</div>
+    </div>
+    <div class="pair">
+     <div><div class="lab">Estimated All India Rank</div><div class="mid" id="rv">–</div></div>
+     <div><div class="lab">Likely rank range</div><div class="rng" id="rr" style="margin-top:6px">–</div></div>
+    </div>
+    <div class="warn" id="tw" hidden>Above about 99.9 percentile, a few marks move your rank by hundreds. Treat the range as wide.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cv h2{margin-bottom:6px}.cv .fig{margin-top:16px}
+.fig text{font:13px "Source Sans 3",sans-serif;fill:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:10px}
+.key i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle}
+</style>
+<section class="band cv">
+ <div class="in">
+  <h2>Where your marks sit on the curve</h2>
+  <p class="mut" style="margin:0">The shaded band spans the easiest to the toughest shift of January 2026. Above 90 percentile, every 10 marks matters a lot.</p>
+  <div class="fig" id="fg"><svg id="sv" role="img" aria-label="Marks against percentile, with your score marked"></svg></div>
+  <div class="key"><span><i style="background:var(--fill)"></i>Easiest to toughest shift</span><span><i style="background:var(--ink);height:3px"></i>Average shift</span><span><i style="background:var(--red);border-radius:50%;width:10px"></i>Your marks</span></div>
+ </div>
+</section>
+
+<style>
+.rev{background:var(--soft)}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:center}
+@media(max-width:700px){.rg{grid-template-columns:minmax(0,1fr)}}
+.rev input,.rev select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.out{font:700 clamp(44px,9vw,72px)/1 "Barlow Condensed",sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+</style>
+<section class="band rev">
+ <div class="in">
+  <h2>Marks you need for a target</h2>
+  <div class="rg">
+   <div class="two">
+    <div><label for="tk">Target by</label><select id="tk"><option value="p">Percentile</option><option value="r">Rank</option></select></div>
+    <div><label for="tv">Target</label><input id="tv" type="number" step="any" value="99" inputmode="decimal"></div>
+   </div>
+   <div><div class="out" id="ov">–</div><div class="mut" id="od">–</div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin-top:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:700;color:var(--mut);font-size:13px}
+td.hi{color:var(--red);font-weight:700}td.lo{font-weight:700}
+.meth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:32px}
+@media(max-width:700px){.meth{grid-template-columns:minmax(0,1fr)}}
+.meth p{margin:6px 0 0;max-width:62ch}
+code{font-size:15px;background:var(--soft);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+</style>
+<section class="band">
+ <div class="in">
+  <h2>The 2026 data behind it</h2>
+  <p class="mut" style="margin:0">Raw marks needed for each percentile, January 2026 session, by date and shift. Red marks the easiest shift in each row, bold the toughest.</p>
+  <div class="scroll"><table id="tb"></table></div>
+  <div class="meth">
+   <div><h2 style="font-size:24px">How the percentile is estimated</h2>
+    <p>For your shift type, the tool draws a smooth curve through the 2026 marks-vs-percentile points and reads off your marks. Below 90 percentile it uses the 0–300 band table, rescaled to meet your shift's 90 percentile point.</p></div>
+   <div><h2 style="font-size:24px">How the rank is estimated</h2>
+    <p>Percentile is the share of candidates at or below you, so <code>Rank ≈ (100 − P) × N ÷ 100</code>. The rank range adds ±7% on N, plus the gap between easier and tougher shifts.</p></div>
+  </div>
+  <p class="small mut" style="margin-top:28px">Source: shift-wise and band tables compiled by Careers360 from January 2026 analysis; these are compiled estimates, not official NTA data. JEE Main 2027 session 1 runs January 20–24 and 28, 2027.</p>
+ </div>
+</section>
+<footer class="band" style="padding-block:20px"><div class="in">Estimates only. Your official percentile and rank are on the NTA scorecard.</div></footer>
+
+<script>
+{
+const P=[99.9,99.5,99,98,95,90];
+const S={"21 Jan S1":[227,188,167,144,110,85],"21 Jan S2":[234,193,171,147,113,84],"22 Jan S1":[224,180,158,134,101,74],"22 Jan S2":[223,176,155,131,104,81],"23 Jan S1":[221,180,158,135,103,77],"23 Jan S2":[228,184,163,139,106,79],"24 Jan S1":[219,180,162,141,109,80],"24 Jan S2":[231,183,160,137,101,73],"28 Jan S1":[228,181,161,138,109,82],"28 Jan S2":[226,182,162,140,108,85]};
+const LOW=[[0,5.71],[10,18.17],[20,36.58],[30,56.09],[40,69.58],[50,78.35],[60,83.89],[70,87.52]];
+const cols=Object.values(S);
+const med=a=>{const s=[...a].sort((x,y)=>x-y),k=s.length;return k%2?s[(k-1)/2]:(s[k/2-1]+s[k/2])/2};
+const row=i=>cols.map(c=>c[i]);
+const TYPE=[P.map((_,i)=>Math.max(...row(i))),P.map((_,i)=>med(row(i))),P.map((_,i)=>Math.min(...row(i)))];
+const z=p=>Math.log(Math.max(100-p,1e-4)),uz=v=>100-Math.exp(v);
+function pts(col){const s=col[5]/80;const a=LOW.map(([m,p])=>[m*s,p]);for(let i=5;i>=0;i--)a.push([col[i],P[i]]);a.push([291,99.999],[300,99.9999]);return a}
+function pct(m,col){const a=pts(col);if(m<=0)return Math.max(0,a[0][1]*(1+m/75));if(m>=300)return 100;
+ for(let i=1;i<a.length;i++){if(m<=a[i][0]){const[m0,p0]=a[i-1],[m1,p1]=a[i];const t=(m-m0)/(m1-m0);return uz(z(p0)+t*(z(p1)-z(p0)))}}return 100}
+function marksFor(p,col){let lo=-75,hi=300;for(let k=0;k<50;k++){const md=(lo+hi)/2;pct(md,col)<p?lo=md:hi=md}return Math.ceil(hi)}
+const $=id=>document.getElementById(id);
+const fi=x=>Math.max(1,Math.round(x)).toLocaleString('en-IN');
+let d=1;
+const N=()=>Math.max(100000,+$('n').value||1400000);
+const rk=(p,n)=>(100-p)*n/100;
+function fp(p){return p>=99.99?p.toFixed(4):p>=99?p.toFixed(3):p.toFixed(2)}
+function calc(){
+ let m=+$('m').value;if(!isFinite(m))m=0;m=Math.min(300,Math.max(-75,m));
+ const n=N(),pm=pct(m,TYPE[d]),pl=pct(m,TYPE[0]),ph=pct(m,TYPE[2]);
+ $('pv').textContent=fp(pm);
+ $('pr').textContent='Range '+fp(pl)+' to '+fp(ph)+' across shifts';
+ $('rv').textContent=m>=300?'1':fi(rk(pm,n));
+ $('rr').textContent=fi(rk(ph,n*0.93))+' – '+fi(rk(pl,n*1.07));
+ $('tw').hidden=pm<99.9;
+ draw();rev();
+}
+function rev(){
+ const n=N(),k=$('tk').value,v=+$('tv').value,col=TYPE[d];
+ let p=k==='p'?v:100-v*100/n;
+ if(!isFinite(p)||p<=0){$('ov').textContent='–';$('od').textContent='Enter a percentile between 0 and 100, or a rank above 0.';return}
+ if(p>=100){$('ov').textContent='300';$('od').textContent='Only a perfect score reaches 100 percentile.';return}
+ const need=marksFor(p,col),safe=marksFor(p,TYPE[0]);
+ $('ov').textContent=Math.max(0,need)+' marks';
+ $('od').textContent=(k==='r'?'Rank '+fi(v)+' is about '+fp(p)+' percentile. ':'')+'In an easier shift, aim for '+Math.max(0,safe)+'.';
+}
+const sv=$('sv');
+function draw(){
+ const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ const nar=W<520,L=nar?34:46,R=12,T=12,B=34,x0=40,y0=70;
+ const X=m=>L+(m-x0)/(300-x0)*(W-L-R),Y=p=>T+(1-(p-y0)/(100-y0))*(H-T-B);
+ let g='';
+ for(let p=70;p<=100;p+=10)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(p)+4}" text-anchor="end">${p}</text>`;
+ for(let m=50;m<=300;m+=nar?50:25)g+=`<text x="${X(m)}" y="${H-12}" text-anchor="middle">${m}</text>`;
+ const ms=[];for(let m=x0;m<=300;m+=2)ms.push(m);
+ const up=ms.map(m=>`${X(m)},${Y(pct(m,TYPE[2]))}`),dn=ms.map(m=>`${X(m)},${Y(pct(m,TYPE[0]))}`).reverse();
+ g+=`<polygon points="${up.concat(dn).join(' ')}" fill="var(--fill)"/>`;
+ g+=`<polyline points="${ms.map(m=>`${X(m)},${Y(pct(m,TYPE[d]))}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ const m=Math.min(300,Math.max(0,+$('m').value||0));
+ if(m>=x0){const p=pct(m,TYPE[d]);g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(p)}" y2="${H-B}" stroke="var(--red)" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(p)}" r="7" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`}
+ g+=`<text x="${W-R}" y="${H-B-8}" text-anchor="end">marks →</text>`;
+ sv.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(sv);
+// table
+{const keys=Object.keys(S);let h='<thead><tr><th>Percentile</th>'+keys.map(k=>`<th>${k}</th>`).join('')+'</tr></thead><tbody>';
+ P.forEach((p,i)=>{const r=row(i),mx=Math.max(...r),mn=Math.min(...r);h+=`<tr><td>${p}</td>`+r.map(v=>`<td class="${v===mx?'hi':v===mn?'lo':''}">${v}</td>`).join('')+'</tr>'});
+ $('tb').innerHTML=h+'</tbody>'}
+$('m').addEventListener('input',()=>{$('ms').value=Math.max(0,+$('m').value||0);calc()});
+$('ms').addEventListener('input',()=>{$('m').value=$('ms').value;calc()});
+$('n').addEventListener('input',calc);
+$('tk').addEventListener('change',()=>{$('tv').value=$('tk').value==='p'?99:20000;rev()});
+$('tv').addEventListener('input',rev);
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{d=+b.dataset.d;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()}));
+$('f').addEventListener('submit',e=>e.preventDefault());
+try{const s=JSON.parse(localStorage.getItem('jrp')||'null');if(s){$('m').value=s.m;$('ms').value=Math.max(0,s.m);d=s.d;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===d))}}catch(e){}
+window.addEventListener('pagehide',()=>{try{localStorage.setItem('jrp',JSON.stringify({m:+$('m').value,d}))}catch(e){}});
+calc();
+}
+</script>
+</body>
+</html>
