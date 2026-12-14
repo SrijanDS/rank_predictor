@@ -1,3 +1,44 @@
 # JEE Main Rank Predictor
 
-Enter JEE Main raw marks to estimate percentile and All India Rank, based on January 2026 shift-wise data. Estimates only.
+Free tool that estimates a JEE Main NTA percentile and All India Rank from raw marks out of 300.
+
+**Live site:** https://srijands.github.io/rank_predictor/
+
+## Pages
+
+| File | What it is |
+|---|---|
+| `index.html` | The calculator. Enter marks and shift difficulty (easier / average / tougher), press **Get my percentile and rank**. Also finds the marks needed for a target percentile or rank. |
+| `jee-main-marks-vs-percentile.html` | Marks vs percentile table for every mark from 0 to 300, marks needed per target percentile, and the 2026 shift-wise data. |
+| `jee-main-percentile-vs-rank.html` | Percentile to rank formula and table for 14 and 16 lakh candidates. |
+| `nta-normalisation-explained.html` | How NTA turns raw marks into percentiles, with a worked example. |
+| `site.css` | Shared styles for the explainer pages. |
+
+## Data and discovery files
+
+| File | Purpose |
+|---|---|
+| `data.csv`, `data.json` | Estimated percentile for each mark 0–300, by shift difficulty. Readable by AI assistants and other tools. |
+| `llms.txt` | Plain-text guide for AI assistants: how to look up a percentile and compute a rank. |
+| `sitemap.xml` | List of pages for Google Search Console and Bing Webmaster Tools. |
+| `robots.txt` | Allows all crawlers and points to the sitemap. Only takes effect at a domain root, so it starts working once a custom domain is added. |
+
+## How the estimates work
+
+- **Marks → percentile:** a curve through the January 2026 shift-wise marks-vs-percentile points (compiled by Careers360), interpolated on the distance of each percentile from 100. Below 90 percentile it follows Careers360's 0–300 band table, rescaled to meet the shift's 90-percentile point. The easier / average / tougher shift types use the highest / median / lowest marks across the ten 2026 shifts.
+- **Percentile → rank:** rank ≈ (100 − percentile) × N ÷ 100, with N ≈ 14,00,000 candidates. The rank range allows ±7% on N plus the spread between easier and tougher shifts.
+
+These are estimates, not official NTA data.
+
+## Updating
+
+The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from the model inside `index.html` by `tools/gen.js` (run `node tools/gen.js .` from the repo folder), so the tables always match the calculator. After changing the model or the 2026/2027 data, re-run the script and commit the output.
+
+## Key dates
+
+- JEE Main 2027 session 1: January 20–24 and 28, 2027.
+
+## Changelog
+
+- **14 Dec 2026:** Calculate button with a stale-result notice; three explainer pages; data.csv, data.json, llms.txt, sitemap.xml, robots.txt.
+- **14 Dec 2026:** Launched on GitHub Pages.
