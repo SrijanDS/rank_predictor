@@ -12,6 +12,7 @@ Free tool that estimates a JEE Main NTA percentile and All India Rank from raw m
 | `jee-main-marks-vs-percentile.html` | Marks vs percentile table for every mark from 0 to 300, marks needed per target percentile, and the 2026 shift-wise data. |
 | `jee-main-percentile-vs-rank.html` | Percentile to rank formula and table for 14 and 16 lakh candidates. |
 | `nta-normalisation-explained.html` | How NTA turns raw marks into percentiles, with a worked example. |
+| `cbse-class-12-maths-2026-solutions.html` | Section A (Q1–Q20) video solutions for the CBSE Class 12 Maths 2026 paper from the Maths Only channel, plus the 75% / top 20 percentile admission rule. |
 | `site.css` | Shared styles for the explainer pages. |
 
 ## Data and discovery files
@@ -40,6 +41,7 @@ The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from
 
 ## Changelog
 
+- **19 Dec 2026:** CBSE Class 12 Maths 2026 solutions page (links open each video via a channel search until direct links are added).
 - **19 Dec 2026:** Links to the Maths Only YouTube channel (menu, footer, a box under the calculator result, Keep reading).
 - **19 Dec 2026:** Google Search Console verification tag.
 - **14 Dec 2026:** Calculate button with a stale-result notice; three explainer pages; data.csv, data.json, llms.txt, sitemap.xml, robots.txt.

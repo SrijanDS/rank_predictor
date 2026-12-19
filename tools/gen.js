@@ -12,7 +12,7 @@ const fp = p => p >= 99.99 ? p.toFixed(4) : p >= 99 ? p.toFixed(3) : p.toFixed(2
 const fi = x => Math.max(1, Math.round(x)).toLocaleString('en-IN');
 const rk = (p, n) => (100 - p) * n / 100;
 
-const NAV = [['./', 'JEE Rank Predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'How normalisation works']];
+const NAV = [['./', 'JEE Rank Predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'How normalisation works'], ['cbse-class-12-maths-2026-solutions.html', 'Class 12 boards']];
 const YT = 'https://www.youtube.com/@Maths1ly';
 function page({ file, title, desc, h1, lede, body, faq, extraLd = [] }) {
   const nav = NAV.map(([h, t], i) => `<a${i === 0 ? ' class="brand"' : ''} href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('') + `<a href="${YT}" rel="noopener">YouTube: Maths Only</a>`;
@@ -164,8 +164,49 @@ page({
   ]
 });
 
+
+// ---------- CBSE Class 12 maths 2026 ----------
+const ytq = q => `${YT}/search?query=${encodeURIComponent(q)}`;
+const V = [
+  ['Q1', '', 'Q1 Maths CBSE 12 Board 2026'], ['Q2', '', 'Q2 Maths CBSE 12 Board 2026'], ['Q3', 'Area under a curve', 'Class 12 CBSE 2026 Maths Q3'],
+  ['Q4', '', 'Class 12 CBSE 2026 Maths Q4'], ['Q5', 'Order and degree of a differential equation', 'Class 12 CBSE 2026 Maths Q5'],
+  ['Q6', '', 'Class 12 CBSE 2026 Maths Q6'], ['Q7', '', 'Class 12 CBSE 2026 Maths Q7'], ['Q8', 'Dot and cross product', 'Q8 CBSE 2026 Maths'],
+  ['Q9', 'Distance', 'Class 12 CBSE 2026 Maths Q9'], ['Q10', 'Linear programming', 'Q10 Class 12 CBSE 2026 Maths'],
+  ['Q11', '', 'Q11 CBSE 2026 Maths'], ['Q12', '', 'Q12 CBSE 2026 Maths'], ['Q13', 'Column matrix', 'Q13 CBSE 2026 Maths'],
+  ['Q14', 'Transpose of a matrix', 'Q14 CBSE 2026 Maths'], ['Q15', 'Determinants', 'Q15 CBSE 2026 Maths'], ['Q16', 'Trigonometry', 'Q16 CBSE 2026 Maths'],
+  ['Q17', 'Skew-symmetric matrix trick', 'Skew Symmetric Matrix Trick'], ['Q18', 'Absolute maximum value, graph method', 'Absolute Maximum Value Graph Method'],
+  ['Q19', 'Assertion–reason trick', 'Assertion Reason Trick Perpendicular'], ['Q20', 'Conditional probability trick', 'Conditional Probability Trick']
+];
+const vRows = V.map(([q, topic, s]) => `<tr><td>${q}</td><td>${topic || '—'}</td><td><a href="${ytq(s)}" rel="noopener">Watch</a></td></tr>`).join('');
+page({
+  file: 'cbse-class-12-maths-2026-solutions.html',
+  title: 'CBSE Class 12 Maths 2026 Solutions',
+  desc: 'Video solutions for Section A of the CBSE Class 12 Maths 2026 board paper, question by question, plus why your board marks matter for JEE admission.',
+  h1: 'CBSE Class 12 Maths 2026: Section A video solutions',
+  lede: 'Short video solutions for every Section A question of the 2026 board paper, from the Maths Only YouTube channel. Useful revision for the 2027 boards.',
+  body: `<div class="answer"><p><b>Why this matters for JEE students:</b> you can sit JEE Main with any pass percentage, but to take a seat at an NIT, IIIT or other centrally funded institute you need 75% in Class 12 (65% for SC/ST) or a place in your board's top 20 percentile. IITs apply the same rule after JEE Advanced.</p></div>
+<a class="cta" href="${ytq('Get 18 Marks in 30 minutes')}" rel="noopener">Start here: Get 18 marks in 30 minutes</a>
+<h2>Question-by-question videos</h2>
+<p>Each link opens the video on the Maths Only channel. Most are one to four minutes long.</p>
+<div class="scroll"><table class="vt"><thead><tr><th>Question</th><th>Topic</th><th>Video</th></tr></thead><tbody>${vRows}</tbody><caption>Section A of the CBSE Class 12 Mathematics 2026 board paper.</caption></table></div>
+<h2>How to use these before your boards</h2>
+<ul>
+<li>Try each question yourself first, with a timer, then watch the solution.</li>
+<li>Section A is mostly one-mark questions. Speed here buys time for the long answers later in the paper.</li>
+<li>The assertion–reason questions follow a fixed pattern. Learn the method once and it works every year.</li>
+</ul>
+<h2>Balancing boards and JEE</h2>
+<p>Most of Class 12 maths overlaps with JEE Main: matrices and determinants, calculus, vectors and 3D geometry, and probability. Board practice is not time lost from JEE, as long as you also practise JEE-style problems.</p>
+<a class="cta" href="./">Check your JEE Main rank from your marks</a>`,
+  faq: [
+    ['Do I need 75% in Class 12 to appear for JEE Main?', 'No. Any student who has passed or is appearing for Class 12 can sit JEE Main. The 75% rule applies only at admission.'],
+    ['What Class 12 marks do I need for NIT admission?', '75% for General, OBC-NCL and EWS candidates, or 65% for SC and ST candidates, or a place in the top 20 percentile of your board. Check the JoSAA rules for your year.'],
+    ['Which questions do these videos cover?', 'Section A, questions 1 to 20, of the CBSE Class 12 Mathematics 2026 board paper.']
+  ]
+});
+
 // ---------- sitemap, robots, llms.txt ----------
-const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html'];
+const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html'];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -188,6 +229,7 @@ Key figures (January 2026, average shift): 99 percentile ≈ ${m99[1]} marks; 95
 - [Marks vs percentile](${BASE}jee-main-marks-vs-percentile.html): table for every mark 0–300, by shift difficulty
 - [Percentile vs rank](${BASE}jee-main-percentile-vs-rank.html): formula and table
 - [How NTA normalisation works](${BASE}nta-normalisation-explained.html)
+- [CBSE Class 12 Maths 2026 video solutions](${BASE}cbse-class-12-maths-2026-solutions.html): Section A, Q1–Q20, and the 75% / top 20 percentile admission rule
 
 ## Data
 - [data.csv](${BASE}data.csv)

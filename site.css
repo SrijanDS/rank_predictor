@@ -37,3 +37,6 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:36px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:20px max(5vw,16px)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vt th,.vt td{white-space:normal;text-align:left}
+.vt td:first-child{white-space:nowrap}
+.vt td:last-child,.vt th:last-child{text-align:right;white-space:nowrap}
