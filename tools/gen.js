@@ -12,9 +12,9 @@ const fp = p => p >= 99.99 ? p.toFixed(4) : p >= 99 ? p.toFixed(3) : p.toFixed(2
 const fi = x => Math.max(1, Math.round(x)).toLocaleString('en-IN');
 const rk = (p, n) => (100 - p) * n / 100;
 
-const NAV = [['./', 'JEE Rank Predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'How normalisation works'], ['cbse-class-12-maths-2026-solutions.html', 'Class 12 boards']];
+const NAV = [['./', 'JEE Rank Predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'Normalisation'], ['exam-dates-2027.html', 'Exam dates 2027'], ['class-12-marks-for-jee.html', '75% rule'], ['cbse-class-12-maths-2026-solutions.html', 'Class 12 videos']];
 const YT = 'https://www.youtube.com/@Maths1ly';
-function page({ file, title, desc, h1, lede, body, faq, extraLd = [] }) {
+function page({ file, title, desc, h1, lede, body, faq, extraLd = [], script = '' }) {
   const nav = NAV.map(([h, t], i) => `<a${i === 0 ? ' class="brand"' : ''} href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('') + `<a href="${YT}" rel="noopener">YouTube: Maths Only</a>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, ...extraLd];
   const out = `<!DOCTYPE html>
@@ -44,6 +44,7 @@ ${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}
 <h2>Keep reading</h2>
 <div class="more">${NAV.filter(([h]) => h !== file).map(([h, t]) => `<a href="${h}">${h === './' ? 'Open the rank predictor' : t}</a>`).join('')}<a href="${YT}" rel="noopener">JEE maths lessons on YouTube (Maths Only)</a></div>
 </div></main>
+${script}
 <footer><div class="in">Estimates only, last updated ${TODAY}. Based on January 2026 shift-wise data compiled by Careers360, not official NTA data. Your official percentile and rank are on the NTA scorecard. JEE maths lessons: <a href="${YT}" rel="noopener">Maths Only on YouTube</a>.</div></footer>
 </body>
 </html>
@@ -184,7 +185,7 @@ page({
   desc: 'Video solutions for Section A of the CBSE Class 12 Maths 2026 board paper, question by question, plus why your board marks matter for JEE admission.',
   h1: 'CBSE Class 12 Maths 2026: Section A video solutions',
   lede: 'Short video solutions for every Section A question of the 2026 board paper, from the Maths Only YouTube channel. Useful revision for the 2027 boards.',
-  body: `<div class="answer"><p><b>Why this matters for JEE students:</b> you can sit JEE Main with any pass percentage, but to take a seat at an NIT, IIIT or other centrally funded institute you need 75% in Class 12 (65% for SC/ST) or a place in your board's top 20 percentile. IITs apply the same rule after JEE Advanced.</p></div>
+  body: `<div class="answer"><p><b>Why this matters for JEE students:</b> you can sit JEE Main with any pass percentage, but to take a seat at an NIT, IIIT or other centrally funded institute you need 75% in Class 12 (65% for SC/ST) or a place in your board's top 20 percentile. IITs apply the same rule after JEE Advanced. <a href="class-12-marks-for-jee.html">More on the 75% rule</a>.</p></div>
 <a class="cta" href="${ytq('Get 18 Marks in 30 minutes')}" rel="noopener">Start here: Get 18 marks in 30 minutes</a>
 <h2>Question-by-question videos</h2>
 <p>Each link opens the video on the Maths Only channel. Most are one to four minutes long.</p>
@@ -205,8 +206,94 @@ page({
   ]
 });
 
+
+// ---------- Class 12 marks for JEE (75% rule) ----------
+page({
+  file: 'class-12-marks-for-jee.html',
+  title: 'Class 12 Marks for JEE 2027',
+  desc: 'How many Class 12 board marks you need for JEE 2027: the 75% rule, the top 20 percentile alternative, 65% for SC/ST, and what it means for NIT, IIIT and IIT admission.',
+  h1: 'Class 12 marks you need for JEE: the 75% rule',
+  lede: 'Board marks do not decide whether you can sit JEE. They decide whether you can take the seat your JEE rank earns.',
+  body: `<div class="answer"><p><b>Short answer:</b> you can write JEE Main and JEE Advanced with any pass percentage in Class 12. To get admission to an NIT, IIIT, IIT or other centrally funded institute, you need 75% in Class 12 (65% for SC/ST) or a place in the top 20 percentile of your board.</p></div>
+<h2>The rule by category</h2>
+<div class="scroll"><table class="vt"><thead><tr><th>Category</th><th>Class 12 marks needed</th><th>Or instead</th></tr></thead><tbody>
+<tr><td>General, OBC-NCL, EWS</td><td>75%</td><td>Top 20 percentile of your board</td></tr>
+<tr><td>SC, ST</td><td>65%</td><td>Top 20 percentile of your board</td></tr>
+</tbody><caption>Applies to admission through JoSAA and CSAB counselling. Check the JoSAA 2027 rules when they are published.</caption></table></div>
+<h2>Where the rule applies, and where it does not</h2>
+<div class="scroll"><table class="vt"><thead><tr><th>Step</th><th>Is 75% needed?</th></tr></thead><tbody>
+<tr><td>Registering for and writing JEE Main</td><td>No</td></tr>
+<tr><td>Qualifying for JEE Advanced</td><td>No. You need a rank in the top 2,50,000 of JEE Main Paper 1, across all categories.</td></tr>
+<tr><td>NIT, IIIT and CFTI admission through JEE Main</td><td>Yes, 75% (65% SC/ST) or top 20 percentile</td></tr>
+<tr><td>IIT admission through JEE Advanced</td><td>Yes, the same rule</td></tr>
+</tbody></table></div>
+<h2>Worked examples</h2>
+<ul>
+<li><b>80% in Class 12, General:</b> eligible for NIT and IIT seats, if the JEE rank is good enough.</li>
+<li><b>70% in Class 12, General, not in the top 20 percentile:</b> can write both exams, but cannot take an NIT or IIT seat that year.</li>
+<li><b>70% in Class 12, General, inside the top 20 percentile of the board:</b> eligible, through the percentile route.</li>
+<li><b>66% in Class 12, SC:</b> eligible.</li>
+</ul>
+<h2>Which subjects count</h2>
+<p>You need to have passed Class 12 with Physics and Mathematics, plus one more subject such as Chemistry, Biology, Biotechnology or a technical vocational subject. The percentage is worked out on your board's aggregate, so check how your board calculates it.</p>
+<h2>The top 20 percentile route</h2>
+<p>Each year JoSAA publishes the minimum aggregate marks that put a student in the top 20 percentile of each board, by category. It changes every year with how the board's students performed, so use the published figure for your year instead of last year's.</p>
+<h2>What this means for your preparation</h2>
+<ul>
+<li>CBSE Class 12 boards run from 16 February to 9 April 2027, between the two JEE Main sessions. Plan board revision into that window.</li>
+<li>Most of Class 12 maths overlaps with JEE Main, so board practice also helps JEE.</li>
+<li>Do not treat boards as a formality. A strong JEE rank cannot be used without the board criterion.</li>
+</ul>
+<a class="cta" href="cbse-class-12-maths-2026-solutions.html">Revise with Class 12 Maths 2026 video solutions</a>`,
+  faq: [
+    ['Is 75% compulsory to appear for JEE Main 2027?', 'No. Any student who has passed or is appearing for Class 12 can write JEE Main. The 75% rule applies only at admission.'],
+    ['Is 75% needed for JEE Advanced?', 'Not to write it. To qualify you need a top 2,50,000 rank in JEE Main Paper 1. The 75% or top 20 percentile rule applies when you take an IIT seat.'],
+    ['What if I score below 75% in Class 12?', 'You can still write JEE and use the result, if you are inside the top 20 percentile of your board for your category. Otherwise you cannot take an NIT, IIIT or IIT seat that year.'],
+    ['How much do SC and ST candidates need?', '65% in Class 12, or a place in the top 20 percentile of their board.']
+  ]
+});
+
+// ---------- Exam dates 2027 ----------
+const EX = [
+  ['JEE Main 2027, Session 1', 'National Testing Agency', '2027-01-20', '20, 21, 22, 23, 24 and 28 January 2027', 'Official', 'Admit card from 13 January 2027. Result expected in February.', 'https://jeemain.nta.nic.in'],
+  ['CBSE Class 12 board exams', 'CBSE', '2027-02-16', '16 February to 9 April 2027', 'Official', 'Physics 16 Feb, Chemistry 27 Feb, Mathematics 9 March. Papers start at 10:30 AM.', 'https://www.cbse.gov.in'],
+  ['JEE Main 2027, Session 2', 'National Testing Agency', '2027-04-02', '2 to 7 April 2027', 'Announced', 'Registration 5 January to 3 February 2027. NTA confirms details in the Session 2 notice.', 'https://jeemain.nta.nic.in'],
+  ['MHT CET 2027 (PCM), Attempt 1', 'State CET Cell, Maharashtra', '2027-04-16', '16 to 26 April 2027', 'Tentative', 'Attempt 2 (PCM): 10 to 15 May 2027. Registration dates awaited.', 'https://cetcell.mahacet.org'],
+  ['BITSAT 2027', 'BITS Pilani', '', 'Session 1 in April, Session 2 in May 2027', 'Not announced', 'Registration expected to open in December 2026.', 'https://www.bitsadmission.com'],
+  ['VITEEE 2027', 'Vellore Institute of Technology', '2027-04-27', '27 April to 2 May 2027', 'Tentative', 'Registration open until 31 March 2027.', 'https://viteee.vit.ac.in'],
+  ['COMEDK UGET 2027', 'COMEDK', '', 'Expected in May 2027', 'Not announced', 'The 2026 exam was held on 9 May.', 'https://www.comedk.org'],
+  ['JEE Advanced 2027', 'IIT Delhi', '2027-05-23', 'Sunday, 23 May 2027', 'Official', 'Open to the top 2,50,000 in JEE Main Paper 1. Registration expected in April.', 'https://jeeadv.ac.in']
+];
+const exRows = EX.map(([n, by, iso, when, st, note, url]) => `<tr><td><b>${n}</b><br><span class="small">${by}</span></td><td>${when}${iso ? `<br><span class="small days" data-d="${iso}"></span>` : ''}</td><td><span class="st st-${st.split(' ')[0].toLowerCase()}">${st}</span></td><td>${note} <a href="${url}" rel="noopener">Official site</a></td></tr>`).join('');
+page({
+  file: 'exam-dates-2027.html',
+  title: 'Exam Dates 2027',
+  desc: 'All key 2027 dates for JEE aspirants in one place: JEE Main sessions 1 and 2, JEE Advanced, CBSE Class 12 boards, BITSAT, VITEEE, MHT CET and COMEDK.',
+  h1: 'JEE and engineering exam dates 2027',
+  lede: 'Every date a JEE aspirant needs this season, with whether it is official yet and a link to the source.',
+  body: `<div class="answer"><p><b>Next up:</b> JEE Main 2027 Session 1 on 20–24 and 28 January. CBSE Class 12 boards start on 16 February, JEE Main Session 2 runs 2–7 April, and JEE Advanced is on Sunday, 23 May 2027.</p></div>
+<h2>2027 calendar</h2>
+<p class="small">Status: <b>Official</b> means the conducting body has published it. <b>Announced</b> means published in a calendar but awaiting the detailed notice. <b>Tentative</b> and <b>Not announced</b> mean dates may change. Always confirm on the official site.</p>
+<div class="scroll"><table class="vt ex"><thead><tr><th>Exam</th><th>Dates</th><th>Status</th><th>Notes</th></tr></thead><tbody>${exRows}</tbody><caption>Last checked ${TODAY}.</caption></table></div>
+<h2>How the season fits together</h2>
+<ul>
+<li><b>January:</b> JEE Main Session 1. Use the <a href="./">rank predictor</a> as soon as you have your marks from the answer key.</li>
+<li><b>February to early April:</b> CBSE Class 12 boards. Your board marks decide whether you can take an NIT or IIT seat; see the <a href="class-12-marks-for-jee.html">75% rule</a>.</li>
+<li><b>April:</b> JEE Main Session 2, with BITSAT, MHT CET and VITEEE close by. Your better JEE Main score counts.</li>
+<li><b>May:</b> JEE Advanced on the 23rd, for the top 2,50,000 in JEE Main.</li>
+</ul>`,
+  faq: [
+    ['When is JEE Main 2027 Session 1?', '20, 21, 22, 23, 24 and 28 January 2027, conducted by NTA.'],
+    ['When is JEE Main 2027 Session 2?', '2 to 7 April 2027, with registration from 5 January to 3 February 2027.'],
+    ['When is JEE Advanced 2027?', 'Sunday, 23 May 2027, organised by IIT Delhi.'],
+    ['When do CBSE Class 12 board exams 2027 start?', '16 February 2027 with Physics, ending on 9 April 2027. Mathematics is on 9 March.']
+  ],
+  script: `<style>.st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}.st-official{background:#d7f0dc;color:#1d5c2a}.st-announced{background:#dde6fb;color:#1d2b6e}.st-tentative{background:#fbeccf;color:#7a4b00}.st-not{background:#ececf1;color:#4a4f63}.ex td{vertical-align:top}.ex td:last-child,.ex th:last-child{text-align:left;white-space:normal}.small{font-size:14px;color:var(--mut)}@media(max-width:640px){.ex thead{display:none}.ex tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.ex td{display:block;border:0;padding:3px 0;text-align:left!important;white-space:normal!important}}</style>
+<script>{const t=new Date();t.setHours(0,0,0,0);for(const e of document.querySelectorAll('.days')){const[y,m,d]=e.dataset.d.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-t)/864e5);e.textContent=n>1?n+' days to go':n===1?'Tomorrow':n===0?'Today':'Started';}}</script>`
+});
+
 // ---------- sitemap, robots, llms.txt ----------
-const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html'];
+const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html'];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -229,6 +316,8 @@ Key figures (January 2026, average shift): 99 percentile ≈ ${m99[1]} marks; 95
 - [Marks vs percentile](${BASE}jee-main-marks-vs-percentile.html): table for every mark 0–300, by shift difficulty
 - [Percentile vs rank](${BASE}jee-main-percentile-vs-rank.html): formula and table
 - [How NTA normalisation works](${BASE}nta-normalisation-explained.html)
+- [Exam dates 2027](${BASE}exam-dates-2027.html): JEE Main, JEE Advanced, CBSE Class 12 boards, BITSAT, VITEEE, MHT CET, COMEDK, with status
+- [Class 12 marks for JEE](${BASE}class-12-marks-for-jee.html): the 75% / 65% / top 20 percentile rule
 - [CBSE Class 12 Maths 2026 video solutions](${BASE}cbse-class-12-maths-2026-solutions.html): Section A, Q1–Q20, and the 75% / top 20 percentile admission rule
 
 ## Data
