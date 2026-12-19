@@ -40,6 +40,7 @@ The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from
 
 ## Changelog
 
+- **19 Dec 2026:** Links to the Maths Only YouTube channel (menu, footer, a box under the calculator result, Keep reading).
 - **19 Dec 2026:** Google Search Console verification tag.
 - **14 Dec 2026:** Calculate button with a stale-result notice; three explainer pages; data.csv, data.json, llms.txt, sitemap.xml, robots.txt.
 - **14 Dec 2026:** Launched on GitHub Pages.
