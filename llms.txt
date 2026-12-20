@@ -16,10 +16,11 @@ Key figures (January 2026, average shift): 99 percentile ≈ 162 marks; 95 perce
 - [How NTA normalisation works](https://srijands.github.io/rank_predictor/nta-normalisation-explained.html)
 - [Exam dates 2027](https://srijands.github.io/rank_predictor/exam-dates-2027.html): JEE Main, JEE Advanced, CBSE Class 12 boards, BITSAT, VITEEE, MHT CET, COMEDK, with status
 - [Class 12 marks for JEE](https://srijands.github.io/rank_predictor/class-12-marks-for-jee.html): the 75% / 65% / top 20 percentile rule
+- [Teacher's notes](https://srijands.github.io/rank_predictor/teachers-notes.html): short reads on exam mindset from a JEE maths teacher
 - [CBSE Class 12 Maths 2026 video solutions](https://srijands.github.io/rank_predictor/cbse-class-12-maths-2026-solutions.html): Section A, Q1–Q20, and the 75% / top 20 percentile admission rule
 
 ## Data
 - [data.csv](https://srijands.github.io/rank_predictor/data.csv)
 - [data.json](https://srijands.github.io/rank_predictor/data.json)
 
-Last updated 2026-12-14.
+Last updated 2026-12-20.

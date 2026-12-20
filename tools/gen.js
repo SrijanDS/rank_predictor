@@ -7,16 +7,31 @@ const src = html.split('<script>\n{')[1].split('const $=id')[0];
 const M = new Function(src + ';return {P,S,TYPE,pct,marksFor,row};')();
 const { P, S, TYPE, pct, marksFor, row } = M;
 const BASE = 'https://srijands.github.io/rank_predictor/';
-const TODAY = '2026-12-14';
+const TODAY = '2026-12-20';
 const fp = p => p >= 99.99 ? p.toFixed(4) : p >= 99 ? p.toFixed(3) : p.toFixed(2);
 const fi = x => Math.max(1, Math.round(x)).toLocaleString('en-IN');
 const rk = (p, n) => (100 - p) * n / 100;
 
-const NAV = [['./', 'JEE Rank Predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'Normalisation'], ['exam-dates-2027.html', 'Exam dates 2027'], ['class-12-marks-for-jee.html', '75% rule'], ['cbse-class-12-maths-2026-solutions.html', 'Class 12 videos']];
 const YT = 'https://www.youtube.com/@Maths1ly';
-function page({ file, title, desc, h1, lede, body, faq, extraLd = [], script = '' }) {
-  const nav = NAV.map(([h, t], i) => `<a${i === 0 ? ' class="brand"' : ''} href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('') + `<a href="${YT}" rel="noopener">YouTube: Maths Only</a>`;
-  const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, ...extraLd];
+// Menu groups. Colour family per group: jee = blue, boards = teal, notes = plum, util = slate, yt = red.
+const MENU = [
+  ['jee', 'JEE Main', [['./', 'Rank predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'How normalisation works']]],
+  ['boards', 'Class 12 boards', [['class-12-marks-for-jee.html', 'The 75% rule for JEE'], ['cbse-class-12-maths-2026-solutions.html', 'Class 12 Maths 2026 videos']]],
+  ['util', 'Plan your year', [['exam-dates-2027.html', 'Exam dates 2027']]],
+  ['notes', 'From the classroom', [['teachers-notes.html', "Teacher's notes: 3-minute reads"]]],
+  ['yt', 'YouTube', [[YT, 'Maths Only channel']]]
+];
+const ALL = MENU.flatMap(([s, , links]) => links.map(([h, t]) => [h, t, s]));
+function navHtml(file) {
+  const groups = MENU.map(([s, name, links]) => `<div class="grp g-${s}"><b><i></i>${name}</b>${links.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}${h.startsWith('http') ? ' rel="noopener"' : ''}>${t}</a>`).join('')}</div>`).join('');
+  return `<nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./">JEE Rank Predictor</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><details class="menu"><summary>Menu</summary><div class="panel">${groups}</div></details></div></nav>`;
+}
+const nextHtml = ([line, href, label, s]) => `<aside class="next n-${s}"><p>${line}</p><a href="${href}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${label} →</a></aside>`;
+const ANALYTICS = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f12c620cbd52434f822d3e0490e10223"}'></script><!-- End Cloudflare Web Analytics -->`;
+const CLOSE = `<script>{const m=document.querySelector('.menu');document.addEventListener('click',e=>{if(m&&m.open&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m)m.open=false})}</script>`;
+function page({ file, title, desc, h1, lede, body, faq = [], extraLd = [], script = '', section = 'jee', next, kicker = '', note = '', ogType = 'article', head = '' }) {
+  const ld = [...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []), ...extraLd];
+  const more = ALL.filter(([h]) => h !== file && !h.startsWith('http')).slice(0, 7).map(([h, t, s]) => `<a href="${h}">${t}</a>`).join('') + `<a class="yt-link" href="${YT}" rel="noopener">JEE maths lessons on YouTube</a>`;
   const out = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,30 +42,41 @@ function page({ file, title, desc, h1, lede, body, faq, extraLd = [], script = '
 <link rel="canonical" href="${BASE}${file}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
-<meta property="og:type" content="article">
+<meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${BASE}${file}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="site.css">
+${head}
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head>
-<body>
-<nav class="nav"><div class="in">${nav}</div></nav>
-<header class="hero"><div class="in"><h1>${h1}</h1><p>${lede}</p></div></header>
+<body class="s-${section}">
+${navHtml(file)}
+<header class="hero"><div class="in">${kicker ? `<p class="kicker">${kicker}</p>` : ''}<h1>${h1}</h1><p>${lede}</p></div></header>
 <main><div class="in">
 ${body}
-<h2>Common questions</h2>
-${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}
-<h2>Keep reading</h2>
-<div class="more">${NAV.filter(([h]) => h !== file).map(([h, t]) => `<a href="${h}">${h === './' ? 'Open the rank predictor' : t}</a>`).join('')}<a href="${YT}" rel="noopener">JEE maths lessons on YouTube (Maths Only)</a></div>
+${next ? nextHtml(next) : ''}
+${faq.length ? `<h2>Common questions</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}` : ''}
+<h2>More on the site</h2>
+<div class="more">${more}</div>
 </div></main>
 ${script}
-<footer><div class="in">Estimates only, last updated ${TODAY}. Based on January 2026 shift-wise data compiled by Careers360, not official NTA data. Your official percentile and rank are on the NTA scorecard. JEE maths lessons: <a href="${YT}" rel="noopener">Maths Only on YouTube</a>. <a href="privacy.html">Privacy</a>.</div></footer>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f12c620cbd52434f822d3e0490e10223"}'></script><!-- End Cloudflare Web Analytics -->
+<footer><div class="in">${note ? note + ' ' : ''}Last updated ${TODAY}. <a href="${YT}" rel="noopener">Maths Only on YouTube</a> · <a href="privacy.html">Privacy</a></div></footer>
+${CLOSE}
+${ANALYTICS}
 </body>
 </html>
 `;
   fs.writeFileSync(path.join(dir, file), out);
+}
+const JEE_NOTE = 'Estimates based on January 2026 shift-wise data compiled by Careers360, not official NTA data. Your official percentile and rank are on the NTA scorecard.';
+
+// Keep index.html's menu identical to the generated pages (between the nav markers).
+{
+  const ip = path.join(dir, 'index.html');
+  let ih = fs.readFileSync(ip, 'utf8');
+  ih = ih.replace(/<!--nav-->[\s\S]*?<!--\/nav-->/, `<!--nav-->${navHtml('./')}${CLOSE}<!--/nav-->`);
+  fs.writeFileSync(ip, ih);
 }
 
 // ---------- data ----------
@@ -77,6 +103,7 @@ const m99 = TYPE.map(c => marksFor(99, c));
 
 page({
   file: 'jee-main-marks-vs-percentile.html',
+  section: 'jee', note: JEE_NOTE, next: ['Got your number? Turn it into an All India Rank in ten seconds.', './', 'Open the rank predictor', 'jee'],
   title: 'JEE Main Marks vs Percentile 2027',
   desc: `JEE Main marks vs percentile table for every score from 0 to 300, built from January 2026 shift-wise data. About ${m99[1]} marks gave 99 percentile in an average 2026 shift.`,
   h1: 'JEE Main marks vs percentile',
@@ -109,6 +136,7 @@ const PS = [99.99, 99.95, 99.9, 99.5, 99, 98.5, 98, 97, 96, 95, 94, 93, 92, 91, 
 const prRows = PS.map(p => tr([p, fi(rk(p, N1)), fi(rk(p, N2))])).join('');
 page({
   file: 'jee-main-percentile-vs-rank.html',
+  section: 'jee', note: JEE_NOTE, next: ['A great rank is only half the story. Your board marks decide if you can claim the seat.', 'class-12-marks-for-jee.html', 'Check the 75% rule', 'boards'],
   title: 'JEE Main Percentile vs Rank 2027',
   desc: 'Convert your JEE Main NTA percentile to an estimated All India Rank. Formula, worked examples and a percentile vs rank table for 14 and 16 lakh candidates.',
   h1: 'JEE Main percentile vs rank',
@@ -139,6 +167,7 @@ page({
 // ---------- normalisation ----------
 page({
   file: 'nta-normalisation-explained.html',
+  section: 'jee', note: JEE_NOTE, next: ['Paper felt brutal? That might be good news. See what your marks are really worth.', './', 'Check my percentile', 'jee'],
   title: 'NTA Normalisation Explained',
   desc: 'How NTA turns JEE Main raw marks into percentiles across shifts, with the official formula, a worked example and real 2026 shift data.',
   h1: 'How NTA normalisation works in JEE Main',
@@ -179,15 +208,16 @@ const V = [
   ['Q17', 'Skew-symmetric matrix trick', 'Skew Symmetric Matrix Trick'], ['Q18', 'Absolute maximum value, graph method', 'Absolute Maximum Value Graph Method'],
   ['Q19', 'Assertion–reason trick', 'Assertion Reason Trick Perpendicular'], ['Q20', 'Conditional probability trick', 'Conditional Probability Trick']
 ];
-const vRows = V.map(([q, topic, s]) => `<tr><td>${q}</td><td>${topic || '—'}</td><td><a href="${ytq(s)}" rel="noopener">Watch</a></td></tr>`).join('');
+const vRows = V.map(([q, topic, s]) => `<tr><td>${q}</td><td>${topic || '—'}</td><td><a class="yt-a" href="${ytq(s)}" rel="noopener">Watch</a></td></tr>`).join('');
 page({
   file: 'cbse-class-12-maths-2026-solutions.html',
+  section: 'boards', next: ['Boards sorted? Back to JEE: find out what your marks will get you.', './', 'Open the rank predictor', 'jee'],
   title: 'CBSE Class 12 Maths 2026 Solutions',
   desc: 'Video solutions for Section A of the CBSE Class 12 Maths 2026 board paper, question by question, plus why your board marks matter for JEE admission.',
   h1: 'CBSE Class 12 Maths 2026: Section A video solutions',
   lede: 'Short video solutions for every Section A question of the 2026 board paper, from the Maths Only YouTube channel. Useful revision for the 2027 boards.',
   body: `<div class="answer"><p><b>Why this matters for JEE students:</b> you can sit JEE Main with any pass percentage, but to take a seat at an NIT, IIIT or other centrally funded institute you need 75% in Class 12 (65% for SC/ST) or a place in your board's top 20 percentile. IITs apply the same rule after JEE Advanced. <a href="class-12-marks-for-jee.html">More on the 75% rule</a>.</p></div>
-<a class="cta" href="${ytq('Get 18 Marks in 30 minutes')}" rel="noopener">Start here: Get 18 marks in 30 minutes</a>
+<a class="cta yt" href="${ytq('Get 18 Marks in 30 minutes')}" rel="noopener">Start here: Get 18 marks in 30 minutes</a>
 <h2>Question-by-question videos</h2>
 <p>Each link opens the video on the Maths Only channel. Most are one to four minutes long.</p>
 <div class="scroll"><table class="vt"><thead><tr><th>Question</th><th>Topic</th><th>Video</th></tr></thead><tbody>${vRows}</tbody><caption>Section A of the CBSE Class 12 Mathematics 2026 board paper.</caption></table></div>
@@ -211,6 +241,7 @@ page({
 // ---------- Class 12 marks for JEE (75% rule) ----------
 page({
   file: 'class-12-marks-for-jee.html',
+  section: 'boards', next: ['Boards start 16 February. Revise all of Section A in under an hour.', 'cbse-class-12-maths-2026-solutions.html', 'Watch the Class 12 solutions', 'boards'],
   title: 'Class 12 Marks for JEE 2027',
   desc: 'How many Class 12 board marks you need for JEE 2027: the 75% rule, the top 20 percentile alternative, 65% for SC/ST, and what it means for NIT, IIIT and IIT admission.',
   h1: 'Class 12 marks you need for JEE: the 75% rule',
@@ -268,6 +299,7 @@ const EX = [
 const exRows = EX.map(([n, by, iso, when, st, note, url]) => `<tr><td><b>${n}</b><br><span class="small">${by}</span></td><td>${when}${iso ? `<br><span class="small days" data-d="${iso}"></span>` : ''}</td><td><span class="st st-${st.split(' ')[0].toLowerCase()}">${st}</span></td><td>${note} <a href="${url}" rel="noopener">Official site</a></td></tr>`).join('');
 page({
   file: 'exam-dates-2027.html',
+  section: 'util', next: ['The countdown is on. Know exactly how many marks your target percentile needs.', 'jee-main-marks-vs-percentile.html', 'See marks needed', 'jee'],
   title: 'Exam Dates 2027',
   desc: 'All key 2027 dates for JEE aspirants in one place: JEE Main sessions 1 and 2, JEE Advanced, CBSE Class 12 boards, BITSAT, VITEEE, MHT CET and COMEDK.',
   h1: 'JEE and engineering exam dates 2027',
@@ -297,6 +329,7 @@ page({
 // ---------- Privacy ----------
 page({
   file: 'privacy.html',
+  section: 'util', next: ['Nothing to sign up for. Just enter your marks.', './', 'Open the rank predictor', 'jee'],
   title: 'Privacy',
   desc: 'How the JEE Rank Predictor handles your data: no sign-up, no phone number, and your marks stay on your device.',
   h1: 'Privacy',
@@ -330,8 +363,120 @@ page({
   ]
 });
 
+
+// ---------- From the classroom: stories ----------
+// Each story: slug, title, theme line, minutes, illustration (inline SVG), story HTML.
+const STONES_SVG = `<svg viewBox="0 0 800 480" role="img" aria-labelledby="st-t" class="ill">
+<title id="st-t">Two stones from the same hill: one carved into a temple idol with a garland and lamps, the other a rough stone where coconuts are smashed.</title>
+<defs>
+<linearGradient id="polish" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e0d6"/><stop offset=".55" stop-color="#b7aea2"/><stop offset="1" stop-color="#8d857a"/></linearGradient>
+<linearGradient id="rough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9099"/><stop offset="1" stop-color="#5f646e"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="480" fill="var(--ill-sky)"/>
+<rect y="416" width="800" height="64" fill="var(--ill-floor)"/>
+<path d="M100,416 L100,206 A130,130 0 0 1 360,206 L360,416 Z" fill="var(--ill-niche)"/>
+<circle cx="230" cy="232" r="50" fill="none" stroke="#f5b942" stroke-opacity=".7" stroke-width="5"/>
+<rect x="130" y="380" width="200" height="36" rx="6" fill="#6b6f7a"/>
+<rect x="146" y="366" width="168" height="18" rx="4" fill="#80858f"/>
+<ellipse cx="230" cy="350" rx="80" ry="24" fill="url(#polish)"/>
+<path d="M180,350 C182,300 196,262 230,258 C264,262 278,300 280,350 Z" fill="url(#polish)"/>
+<circle cx="230" cy="232" r="26" fill="url(#polish)"/>
+<circle cx="230" cy="204" r="9" fill="url(#polish)"/>
+<path d="M214,236 Q230,246 246,236" fill="none" stroke="#7d756b" stroke-width="2" stroke-linecap="round"/>
+<path d="M200,282 Q212,276 222,284" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+<g fill="#f59e0b" stroke="#c2410c" stroke-width="1.5">
+<circle cx="196" cy="272" r="7"/><circle cx="204.5" cy="284.7" r="7"/><circle cx="213" cy="293.8" r="7"/><circle cx="221.5" cy="299.2" r="7"/><circle cx="230" cy="301" r="7"/><circle cx="238.5" cy="299.2" r="7"/><circle cx="247" cy="293.8" r="7"/><circle cx="255.5" cy="284.7" r="7"/><circle cx="264" cy="272" r="7"/>
+</g>
+<g><circle cx="112" cy="404" r="26" fill="url(#glow)"/><path d="M96,412 Q112,428 128,412 Z" fill="#b45309"/><ellipse cx="112" cy="400" rx="4.5" ry="9" fill="#f59e0b"/><ellipse cx="112" cy="402" rx="2" ry="4" fill="#fde68a"/></g>
+<g><circle cx="348" cy="404" r="26" fill="url(#glow)"/><path d="M332,412 Q348,428 364,412 Z" fill="#b45309"/><ellipse cx="348" cy="400" rx="4.5" ry="9" fill="#f59e0b"/><ellipse cx="348" cy="402" rx="2" ry="4" fill="#fde68a"/></g>
+<g fill="#e11d48"><circle cx="168" cy="362" r="5"/><circle cx="292" cy="362" r="5"/></g>
+<polygon points="480,416 498,352 540,330 600,320 662,334 702,362 722,416" fill="url(#rough)"/>
+<polygon points="540,330 600,320 590,372 528,382" fill="#6a6f79"/>
+<polygon points="662,334 702,362 690,398 640,376" fill="#555a63"/>
+<polyline points="560,352 576,368 570,390 584,404" fill="none" stroke="#454a53" stroke-width="2.5" stroke-linecap="round"/>
+<polyline points="632,350 642,372 636,392" fill="none" stroke="#454a53" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M556,318 A30,27 0 0 1 588,288 L583,323 Z" fill="#7a4a21"/>
+<path d="M600,288 A30,27 0 0 1 632,318 L605,324 Z" fill="#7a4a21"/>
+<path d="M560,316 A26,22 0 0 1 586,293" fill="none" stroke="#f5efe3" stroke-width="4"/>
+<path d="M602,293 A26,22 0 0 1 628,316" fill="none" stroke="#f5efe3" stroke-width="4"/>
+<g fill="#cfe8ff"><circle cx="574" cy="272" r="3.5"/><circle cx="594" cy="262" r="2.5"/><circle cx="612" cy="268" r="3"/><circle cx="628" cy="282" r="2.5"/><circle cx="560" cy="288" r="2.5"/></g>
+<g stroke="var(--ill-mark)" stroke-width="3" stroke-linecap="round"><path d="M540,300 l-18,-8"/><path d="M548,282 l-14,-14"/><path d="M640,300 l18,-8"/><path d="M632,282 l14,-14"/></g>
+<text x="230" y="456" text-anchor="middle" font-family="Source Sans 3, system-ui, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Said yes to the chisel</text>
+<text x="600" y="456" text-anchor="middle" font-family="Source Sans 3, system-ui, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Said no to the chisel</text>
+</svg>`;
+const STORY_CSS = `<style>
+.s-notes{--ill-sky:light-dark(#efe7f8,#241a38);--ill-niche:light-dark(#d9c7ee,#3a2a57);--ill-floor:light-dark(#4a2a6e,#2a1a40);--ill-mark:light-dark(#4a2a6e,#c3a0ee)}
+figure.art{margin:28px 0 0}figure.art svg{width:100%;height:auto;display:block;border-radius:12px}
+figure.art figcaption{color:var(--mut);font-size:15px;margin-top:8px}
+.story{font:19px/1.75 "Source Serif 4",Georgia,serif;max-width:64ch}
+.story p{margin:0 0 1.1em}
+.story .turn{font-style:italic}
+.moral{font:700 clamp(28px,5vw,38px)/1.15 "Barlow Condensed",sans-serif;color:var(--acc);margin:28px 0 8px;text-wrap:balance}
+.meta{color:var(--mut);font-size:15px;margin-top:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:24px}
+.card{display:block;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.card:hover{border-color:var(--acc)}
+.card svg{width:100%;height:auto;display:block}
+.card div{padding:14px 16px}.card h3{margin:0 0 4px}.card p{margin:0;color:var(--mut);font-size:15px}
+</style>`;
+const STORIES = [{
+  slug: 'story-two-stones.html',
+  title: 'The Two Stones',
+  theme: 'On deciding to work hard',
+  minutes: 3,
+  summary: 'Two stones from the same hill. One accepted the chisel and became an idol; the other refused, and now coconuts are broken on it.',
+  svg: STONES_SVG,
+  html: `<div class="story">
+<p>A sculptor once walked into a quarry looking for stone for a new temple. He chose two blocks from the same hillside, the same rock, the same size, and carried them to his workshop.</p>
+<p>He began with the first. The moment the chisel bit into it, the stone cried out. “Stop. This hurts. Leave me as I am.” The sculptor was a patient man. He put down his chisel and set the stone aside.</p>
+<p>Then he picked up the second stone. The chisel hurt it just as much. So did the hammer, the file, the weeks of rough cutting and the months of polishing. The stone felt every blow. But it stayed quiet and let the work go on.</p>
+<p>In time, the second stone was no longer a block. It had a calm face, careful hands, a shape people could recognise from across a room. It was carried into the temple and placed in the sanctum. Every morning people came to bow before it, with flowers, lamps and prayers.</p>
+<p>The first stone was not thrown away. It was rough and just the right size, so it was placed at the temple entrance. Its job: devotees smash their coconuts on it before they go in. Dozens of hard, sudden blows every day, with nothing to show for them.</p>
+<p>One evening, when the temple was empty, the first stone called out to the idol. “We came from the same hill. Why do they worship you and beat me?”</p>
+<p class="turn">The idol answered gently. “You were offered a few months of the chisel, and you said no. I said yes. My cutting ended long ago, but the shape it gave me stays. You avoided that pain, and the blows found you anyway. Only now, they shape nothing.”</p>
+</div>
+<p class="moral">Pain is temporary. Gain is forever.</p>
+<h2>What this means for your preparation</h2>
+<p>The chisel is everything you would rather avoid: the chapter you keep skipping, the mock test that shows forty marks lost to silly mistakes, the doubt you are too embarrassed to ask, the early-morning revision when your friends are asleep. It hurts, and it is supposed to.</p>
+<p>But notice what the first stone learned. Avoiding the chisel does not avoid the blows. Exam day comes anyway. Results come anyway. Life after school comes anyway, and it hits harder when you meet it unshaped.</p>
+<p>I saw this for ten years in classrooms, and again in offices afterwards. The people who took the hard feedback early, who redid the problem set or rewrote the report, are the ones others later look up to. The painful phase ended for them. The shape it gave them did not.</p>
+<h2>Tonight, pick up one chisel</h2>
+<ul>
+<li>Open the chapter you have been avoiding and solve five questions from it.</li>
+<li>Go back to your last mock test and write down every mistake, not just the score.</li>
+<li>Ask the one doubt you have been sitting on.</li>
+</ul>`
+}];
+const thumb = svg => svg.replace('class="ill"', 'class="ill" aria-hidden="true"').replace(/<title[^>]*>[\s\S]*?<\/title>/, '').replace(/id="(polish|rough|glow)"/g, 'id="$1-t"').replace(/url\(#(polish|rough|glow)\)/g, 'url(#$1-t)');
+for (const s of STORIES) {
+  page({
+    file: s.slug, section: 'notes', ogType: 'article', head: STORY_CSS,
+    title: s.title,
+    desc: s.summary,
+    kicker: `From the classroom · ${s.minutes}-minute read`,
+    h1: s.title,
+    lede: s.theme,
+    body: `<figure class="art">${s.svg}<figcaption>Same hill, same rock, same sculptor. One stone said yes to the chisel.</figcaption></figure>
+${s.html}`,
+    next: ['Ready to pick up the chisel? See exactly how many marks your target needs.', 'jee-main-marks-vs-percentile.html', 'See marks needed', 'jee'],
+    extraLd: [{ '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: TODAY, author: { '@type': 'Person', name: 'Maths Only' }, mainEntityOfPage: BASE + s.slug }]
+  });
+}
+page({
+  file: 'teachers-notes.html', section: 'notes', head: STORY_CSS, ogType: 'website',
+  title: "Teacher's Notes",
+  desc: 'Short reads from ten years of teaching JEE students, plus lessons from corporate life. Three minutes each.',
+  kicker: 'From the classroom',
+  h1: "Teacher's notes",
+  lede: 'Short reads from ten years of teaching JEE students, and a few lessons from corporate life. Three minutes each, for the days when the syllabus is not the hard part.',
+  body: `<div class="cards">${STORIES.map(s => `<a class="card" href="${s.slug}">${thumb(s.svg)}<div><h3>${s.title}</h3><p>${s.theme} · ${s.minutes} min read</p></div></a>`).join('')}</div>
+<p class="small" style="margin-top:20px">New stories are added regularly.</p>`,
+  next: ['Story read. Now put a number on your goal.', './', 'Open the rank predictor', 'jee']
+});
+
 // ---------- sitemap, robots, llms.txt ----------
-const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html', 'privacy.html'];
+const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html', 'privacy.html', 'teachers-notes.html', ...STORIES.map(s => s.slug)];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -356,6 +501,7 @@ Key figures (January 2026, average shift): 99 percentile ≈ ${m99[1]} marks; 95
 - [How NTA normalisation works](${BASE}nta-normalisation-explained.html)
 - [Exam dates 2027](${BASE}exam-dates-2027.html): JEE Main, JEE Advanced, CBSE Class 12 boards, BITSAT, VITEEE, MHT CET, COMEDK, with status
 - [Class 12 marks for JEE](${BASE}class-12-marks-for-jee.html): the 75% / 65% / top 20 percentile rule
+- [Teacher's notes](${BASE}teachers-notes.html): short reads on exam mindset from a JEE maths teacher
 - [CBSE Class 12 Maths 2026 video solutions](${BASE}cbse-class-12-maths-2026-solutions.html): Section A, Q1–Q20, and the 75% / top 20 percentile admission rule
 
 ## Data
