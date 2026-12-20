@@ -72,6 +72,7 @@ The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from
 
 ## Changelog
 
+- **20 Dec 2026:** Contact email (mathsbysrijan@gmail.com) on the About and Privacy pages.
 - **20 Dec 2026:** Rebrand to PlusMinus: Violet + Lemon palette, ± mark and favicon, graph-first calculator (curve on top, "You" dot after pressing), light/dark switch on every page, About page.
 - **20 Dec 2026:** Colour guide (JEE blue, boards teal, stories plum, utility slate, YouTube red); grouped Menu on every page; next-step cue at the end of every page; Teacher's notes section with story 1, The Two Stones.
 - **20 Dec 2026:** Cloudflare Web Analytics (cookieless visit counts) on every page; privacy page updated to say so.

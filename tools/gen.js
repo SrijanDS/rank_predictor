@@ -367,7 +367,7 @@ page({
 <h2>If this changes</h2>
 <p>If the site later adds advertising (such as Google AdSense) or changes how visits are counted, this page will be updated first, to explain what those services collect, how cookies are used and how you can opt out.</p>
 <h2>Contact</h2>
-<p>Questions about this page can be sent through the <a href="${YT}" rel="noopener">Maths Only YouTube channel</a>.</p>
+<p>Questions about this page: <a href="mailto:mathsbysrijan@gmail.com">mathsbysrijan@gmail.com</a></p>
 <p class="small">Last updated ${TODAY}.</p>`,
   faq: [
     ['Does the rank predictor store my marks?', 'Only in your own browser, on your own device, so you do not have to retype them. They are never sent to the site owner.'],
@@ -516,7 +516,9 @@ page({
 </ul>
 <p>The details are on the <a href="privacy.html">privacy page</a>.</p>
 <h2>Videos</h2>
-<p>Maths lessons and board-paper solutions are on the <a href="${YT}" rel="noopener">YouTube channel</a>.</p>`,
+<p>Maths lessons and board-paper solutions are on the <a href="${YT}" rel="noopener">YouTube channel</a>.</p>
+<h2>Contact</h2>
+<p>Questions, corrections or a story you would like to share: <a href="mailto:mathsbysrijan@gmail.com">mathsbysrijan@gmail.com</a></p>`,
   next: ['Seen enough? Put your own marks on the curve.', './', 'Open the rank predictor', 'jee']
 });
 
