@@ -1,4 +1,4 @@
-# JEE Main Rank Predictor
+# PlusMinus: JEE Main Rank Predictor
 
 Free tool that estimates a JEE Main NTA percentile and All India Rank from raw marks out of 300.
 
@@ -15,6 +15,7 @@ Free tool that estimates a JEE Main NTA percentile and All India Rank from raw m
 | `cbse-class-12-maths-2026-solutions.html` | Section A (Q1–Q20) video solutions for the CBSE Class 12 Maths 2026 paper from the Maths Only channel, plus the 75% / top 20 percentile admission rule. |
 | `class-12-marks-for-jee.html` | The 75% rule: Class 12 marks needed for NIT/IIIT/IIT admission, by category, with examples. |
 | `exam-dates-2027.html` | 2027 exam dates directory (JEE Main, JEE Advanced, CBSE Class 12, BITSAT, VITEEE, MHT CET, COMEDK) with status, official links and days-to-go. Re-check dates when bodies publish notices. |
+| `about.html` | What PlusMinus is, what's on the site, how the numbers are made, what it will never do. |
 | `privacy.html` | Privacy page: no sign-up, marks stay on the device (localStorage), hosting, font and Cloudflare Web Analytics services disclosed. **Update before adding ads or changing analytics.** |
 | `teachers-notes.html` | "From the classroom": index of short 3-minute reads, each with an illustration. |
 | `story-two-stones.html` | Story 1: The Two Stones (on deciding to work hard). |
@@ -31,21 +32,24 @@ Free tool that estimates a JEE Main NTA percentile and All India Rank from raw m
 
 ## Colour guide
 
-Every page belongs to one content family, set by a class on `<body>`. Neutrals (white / near-black background, ink text, grey lines) are shared by all pages. Each family has one colour, used for the page header band, links, buttons and soft panels. All values are tokens in `site.css` with light and dark versions.
+One brand palette on every page: **Violet + Lemon**, following the 60-30-10 rule. Tokens live in `site.css` with light and dark values.
 
-| Family | Class | Colour (light) | Used for |
+| Role | Light | Dark | Used for |
 |---|---|---|---|
-| JEE | `s-jee` | Blue `#1b3a8c` band, `#2457d6` accent | Rank predictor, marks vs percentile, percentile vs rank, normalisation |
-| Class 12 boards | `s-boards` | Teal `#0d5c63` band, `#0e7c86` accent | 75% rule, Class 12 Maths videos |
-| From the classroom | `s-notes` | Plum `#4a2a6e` band, `#7a45b0` accent | Teacher's notes and stories |
-| Planning & utility | `s-util` | Slate `#2b3445` band, `#3d5a80` accent | Exam dates, privacy |
-| YouTube | (elements only) | Red `#cc1f1f` | Only on links and boxes that open YouTube |
+| Ground (60%) | `#FFFFFF`, soft `#F1EDFB` | `#120E22`, soft `#211A3A` | Page background, calm panels, the calculator hero |
+| Brand violet (30%) | `#4B2FA6` | `#B39DFF` (bands `#2A1D5E`) | Page header bands, links, buttons, the curve, the ± mark |
+| Lemon highlight (10%) | `#FFD23F` | `#FFDD66` | Only the "You" dot, section label chips on violet, small marks. Never text on white. |
+| Ink | `#1C1630` | `#ECE8F7` | Text |
 
-Rules: one family per page; a "next step" cue at the end of every page takes the colour of the page it points to (`n-jee`, `n-boards`, `n-notes`, `n-util`, `n-yt`); YouTube red never appears on non-YouTube elements.
+Rules: sections are told apart by a small label chip at the top of each page (JEE Main, Class 12 boards, Plan your year, From the classroom), not by new colours. The body classes `s-jee`, `s-boards`, `s-notes`, `s-util` only choose that label. Every page has a light/dark switch at the top right; the choice is remembered on the viewer's device (`localStorage` key `pm-theme`), otherwise the device setting is used.
+
+## Brand
+
+Name **PlusMinus**, sign **±** in a violet rounded square (`favicon.svg`). Planned address: `theplusminus.in`.
 
 ## Menu
 
-Every page has the same menu: the site name, an "Exam dates" shortcut, and a **Menu** button that opens a grouped panel (JEE Main · Class 12 boards · Plan your year · From the classroom · YouTube). The menu is defined once in `MENU` in `tools/gen.js`; the build also writes it into `index.html` between the `<!--nav-->` markers.
+Every page has the same menu: the PlusMinus name and ± mark, an "Exam dates" shortcut, and a **Menu** button that opens a grouped panel (JEE Main · Class 12 boards · Plan your year · From the classroom · YouTube). The menu is defined once in `MENU` in `tools/gen.js`; the build also writes it into `index.html` between the `<!--nav-->` markers.
 
 ## Adding a story
 
@@ -68,6 +72,7 @@ The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from
 
 ## Changelog
 
+- **20 Dec 2026:** Rebrand to PlusMinus: Violet + Lemon palette, ± mark and favicon, graph-first calculator (curve on top, "You" dot after pressing), light/dark switch on every page, About page.
 - **20 Dec 2026:** Colour guide (JEE blue, boards teal, stories plum, utility slate, YouTube red); grouped Menu on every page; next-step cue at the end of every page; Teacher's notes section with story 1, The Two Stones.
 - **20 Dec 2026:** Cloudflare Web Analytics (cookieless visit counts) on every page; privacy page updated to say so.
 - **20 Dec 2026:** Privacy page, footer links to it, and a trust line under the calculator button.

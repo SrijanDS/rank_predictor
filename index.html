@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JEE Main Rank Predictor</title>
+<title>JEE Main Rank Predictor | PlusMinus</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="PlusMinus">
 <meta name="google-site-verification" content="Eu0G5Kqsvqxj1qbmBJEAyHDlWr4turWXqO2rbb--nJQ" />
 <meta name="description" content="Free JEE Main 2027 marks to percentile and rank predictor. Enter your raw marks out of 300 to estimate your NTA percentile and All India Rank, built on January 2026 shift-wise data.">
 <link rel="canonical" href="https://srijands.github.io/rank_predictor/">
-<meta property="og:title" content="JEE Main Rank Predictor">
+<meta property="og:title" content="JEE Main Rank Predictor | PlusMinus">
 <meta property="og:description" content="Enter your JEE Main marks to estimate your percentile and All India Rank.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://srijands.github.io/rank_predictor/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="site.css">
+<script>try{var t=localStorage.getItem('pm-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* VOICE: calm, exact, exam-hall practical
    IDEA: an NTA scorecard / OMR sheet: deep ink-blue form, red registration marks
    PICTURE: the live result, large, beside the marks input; then the marks→percentile curve
    COLOUR and TYPE: ink blue field, white sheet, OMR red accent; Barlow Condensed figures, Source Sans 3 text
    LAYOUT: blue band with inputs + result, white bands below for curve, reverse tool, data */
-:root{--fill:var(--jee-tint);--bandink:var(--onband)}
+:root{--fill:var(--tint);--bandink:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -35,55 +38,88 @@ input,select,button{font:inherit;font-size:16px}
 </style>
 </head>
 <body class="s-jee">
-<!--nav--><nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./">JEE Rank Predictor</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><details class="menu"><summary>Menu</summary><div class="panel"><div class="grp g-jee"><b><i></i>JEE Main</b><a href="./" aria-current="page">Rank predictor</a><a href="jee-main-marks-vs-percentile.html">Marks vs percentile</a><a href="jee-main-percentile-vs-rank.html">Percentile vs rank</a><a href="nta-normalisation-explained.html">How normalisation works</a></div><div class="grp g-boards"><b><i></i>Class 12 boards</b><a href="class-12-marks-for-jee.html">The 75% rule for JEE</a><a href="cbse-class-12-maths-2026-solutions.html">Class 12 Maths 2026 videos</a></div><div class="grp g-util"><b><i></i>Plan your year</b><a href="exam-dates-2027.html">Exam dates 2027</a></div><div class="grp g-notes"><b><i></i>From the classroom</b><a href="teachers-notes.html">Teacher's notes: 3-minute reads</a></div><div class="grp g-yt"><b><i></i>YouTube</b><a href="https://www.youtube.com/@Maths1ly" rel="noopener">Maths Only channel</a></div></div></details></div></nav><script>{const m=document.querySelector('.menu');document.addEventListener('click',e=>{if(m&&m.open&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m)m.open=false})}</script><!--/nav-->
+<!--nav--><nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./" aria-label="PlusMinus home"><span class="mark" aria-hidden="true">±</span>PlusMinus</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button><details class="menu"><summary>Menu</summary><div class="panel"><div class="grp g-jee"><b><i></i>JEE Main</b><a href="./" aria-current="page">Rank predictor</a><a href="jee-main-marks-vs-percentile.html">Marks vs percentile</a><a href="jee-main-percentile-vs-rank.html">Percentile vs rank</a><a href="nta-normalisation-explained.html">How normalisation works</a></div><div class="grp g-boards"><b><i></i>Class 12 boards</b><a href="class-12-marks-for-jee.html">The 75% rule for JEE</a><a href="cbse-class-12-maths-2026-solutions.html">Class 12 Maths 2026 videos</a></div><div class="grp g-util"><b><i></i>Plan your year</b><a href="exam-dates-2027.html">Exam dates 2027</a><a href="about.html">About PlusMinus</a></div><div class="grp g-notes"><b><i></i>From the classroom</b><a href="teachers-notes.html">Teacher's notes: 3-minute reads</a></div><div class="grp g-yt"><b><i></i>YouTube</b><a href="https://www.youtube.com/@Maths1ly" rel="noopener">Maths Only channel</a></div></div></details></div></nav><script>{const m=document.querySelector('.menu');document.addEventListener('click',e=>{if(m&&m.open&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m)m.open=false});
+const r=document.documentElement,b=document.getElementById('themeBtn'),mq=matchMedia('(prefers-color-scheme: dark)');
+const cur=()=>r.dataset.theme||(mq.matches?'dark':'light');
+const sync=()=>{const d=cur()==='dark';if(b){b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.dataset.mode=d?'dark':'light'}window.dispatchEvent(new Event('themechange'))};
+if(b)b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pm-theme',n)}catch(e){}sync()});
+mq.addEventListener&&mq.addEventListener('change',sync);sync()}</script><!--/nav-->
 
 <style>
-.top{background:var(--band);color:var(--bandink)}
-.top h1{font-size:clamp(34px,6vw,52px)}
-.top p{color:var(--bandmut);max-width:60ch;margin:8px 0 0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.sheet{background:var(--bg);color:var(--ink);border-radius:6px;padding:20px;display:grid;gap:18px;position:relative}
-.sheet::before,.sheet::after{content:"";position:absolute;top:10px;width:14px;height:6px;background:var(--acc)}
-.sheet::before{left:10px}.sheet::after{right:10px}
+.top{background:var(--tint);color:var(--ink)}
+.kick{display:inline-block;font-size:14px;font-weight:700;color:#1c1630;background:var(--hi);padding:3px 10px;border-radius:999px;margin:0 0 12px}
+.top h1{font-size:clamp(32px,5.5vw,48px)}
+.top .lede{color:var(--mut);max-width:62ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3.5vw,40px);margin-top:26px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.chart .fig{min-height:300px}
+.fig text{font:13px "Source Sans 3",sans-serif;fill:var(--mut)}
+.fig text.you{font-weight:700;fill:var(--ink);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.key i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.sheet{display:grid;gap:18px}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .num{display:flex;gap:10px;align-items:center}
-.num input[type=number]{width:120px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:700 28px "Barlow Condensed",sans-serif}
-input[type=range]{width:100%;accent-color:var(--acc);height:44px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.num input[type=number]{width:120px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:700 28px "Barlow Condensed",sans-serif}
+input[type=range]{width:100%;accent-color:var(--brand);height:44px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--ink);padding:10px 6px;min-height:44px;cursor:pointer;font-weight:600}
 .seg button+button{border-left:2px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--accink)}
 .hint{font-size:14px;color:var(--mut);margin-top:6px}
-.res{display:grid;gap:22px}
-.big{font:700 clamp(64px,13vw,112px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.lab{font-size:15px;color:var(--bandmut);font-weight:600}
-.rng{font-size:17px;font-variant-numeric:tabular-nums}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid #ffffff33;padding-top:18px}
-.mid{font:700 clamp(36px,7vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.warn{background:#ffffff1a;border-left:4px solid var(--acc);padding:10px 12px;font-size:14px;color:var(--bandink)}
-.go{border:0;border-radius:6px;background:var(--acc);color:var(--accink);font-weight:700;font-size:17px;padding:14px 16px;min-height:48px;cursor:pointer}
+.res{display:grid;gap:16px}
+.nums{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 20px;align-items:end}
+@media(max-width:420px){.nums{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(56px,11vw,96px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lab{font-size:14px;color:var(--mut);font-weight:600}
+.rng{font-size:16px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:14px}
+.mid{font:700 clamp(32px,6vw,44px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--brand)}
+.warn,.stale{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--hi);padding:10px 12px;font-size:14px;border-radius:8px}
+.go{border:0;border-radius:10px;background:var(--brand);color:var(--accink);font-weight:700;font-size:17px;padding:14px 16px;min-height:48px;cursor:pointer}
 .go:hover{filter:brightness(1.08)}
 .trust{margin:-6px 0 0;font-size:14px;color:var(--mut);text-align:center}
 .trust a{color:inherit}
 .go2{background:var(--ink);color:var(--bg)}
-.empty{font-size:17px;color:var(--bandmut);border:2px dashed #ffffff40;border-radius:6px;padding:14px 16px}
-.for{font-size:15px;color:var(--bandmut);font-weight:600}
-.yt{display:flex;gap:12px;align-items:center;background:#fff;color:#152046;text-decoration:none;border-radius:6px;padding:12px 14px;font-size:15px;line-height:1.4;min-height:44px}
-.yt:hover{outline:2px solid var(--acc)}
+.empty{font-size:16px;color:var(--mut);border:2px dashed var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.for{font-size:15px;color:var(--mut);font-weight:600}
+.yt{display:flex;gap:12px;align-items:center;background:var(--bg);color:var(--ink);border:1px solid var(--line);text-decoration:none;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.4;min-height:44px}
+.yt:hover{border-color:var(--brand)}
 .yti{flex:none;width:34px;height:24px;border-radius:6px;background:#e62117;position:relative}
 .yti::after{content:"";position:absolute;left:13px;top:6px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
-.stale{background:#ffffff1a;border-left:4px solid #ffd166;padding:10px 12px;font-size:14px}
 .res.old .big,.res.old .mid,.res.old .rng{opacity:.4}
 details.n{font-size:14px}details.n summary{cursor:pointer;font-weight:600;min-height:32px}
-details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.top .next{margin-top:28px;background:var(--bg)}
 </style>
 <section class="band top">
  <div class="in">
+  <p class="kick">JEE Main 2027</p>
   <h1>Your JEE Main marks, as a percentile and a rank</h1>
-  <p>Built on the January 2026 shift-wise marks-vs-percentile data. Enter your raw score out of 300 and how your paper felt.</p>
+  <p class="lede">See where your raw score out of 300 lands on the percentile curve, built from January 2026 shift-wise data. <a href="about.html">What is PlusMinus?</a></p>
   <div class="grid">
-   <form class="sheet" id="f" autocomplete="off">
+   <div class="res" id="res" aria-live="polite">
+    <div class="card chart">
+     <div class="fig" id="fg"><svg id="sv" role="img" aria-label="Percentile against marks, with your score marked"></svg></div>
+     <div class="key"><span><i style="background:var(--fill)"></i>Easiest to toughest shift</span><span><i style="background:var(--brand);height:3px"></i>Your shift type</span><span><i style="background:var(--hi);border-radius:50%;width:10px;outline:2px solid var(--ink)"></i>You</span></div>
+    </div>
+    <div class="empty" id="em">Enter your marks, pick how your shift felt, then press <b>Get my percentile and rank</b>.</div>
+    <div class="for" id="for" hidden></div>
+    <div class="stale" id="st" hidden>You changed your inputs. Press the button again to update this result.</div>
+    <div class="nums"><div>
+     <div class="lab">Expected percentile</div>
+     <div class="big" id="pv">–</div>
+     <div class="rng" id="pr">–</div>
+    </div>
+    </div><div class="pair">
+     <div><div class="lab">Estimated All India Rank</div><div class="mid" id="rv">–</div></div>
+     <div><div class="lab">Likely rank range</div><div class="rng" id="rr" style="margin-top:6px">–</div></div>
+    </div>
+    <a class="yt" id="yt" href="https://www.youtube.com/@Maths1ly" rel="noopener" hidden><span class="yti" aria-hidden="true"></span><span><b>Want more marks in session 2?</b><br>Watch JEE maths lessons on the Maths Only YouTube channel</span></a>
+    <div class="warn" id="tw" hidden>Above about 99.9 percentile, a few marks move your rank by hundreds. Treat the range as wide.</div>
+   </div>
+   <form class="sheet card" id="f" autocomplete="off">
     <div>
      <label for="m">Raw marks (out of 300)</label>
      <div class="num"><input id="m" type="number" min="-75" max="300" step="1" value="162" inputmode="numeric"><span class="mut small">+4 correct, −1 wrong</span></div>
@@ -106,38 +142,7 @@ details.n input{margin-top:8px;width:100%;padding:10px;border:2px solid var(--li
     <button type="submit" class="go">Get my percentile and rank</button>
     <p class="trust"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg>No sign-up, no phone number. Your marks stay on your phone. <a href="privacy.html">Privacy</a></p>
    </form>
-   <div class="res" id="res" aria-live="polite">
-    <div class="empty" id="em">Enter your marks, pick how your shift felt, then press <b>Get my percentile and rank</b>.</div>
-    <div class="for" id="for" hidden></div>
-    <div class="stale" id="st" hidden>You changed your inputs. Press the button again to update this result.</div>
-    <div>
-     <div class="lab">Expected percentile</div>
-     <div class="big" id="pv">–</div>
-     <div class="rng" id="pr">–</div>
-    </div>
-    <div class="pair">
-     <div><div class="lab">Estimated All India Rank</div><div class="mid" id="rv">–</div></div>
-     <div><div class="lab">Likely rank range</div><div class="rng" id="rr" style="margin-top:6px">–</div></div>
-    </div>
-    <a class="yt" id="yt" href="https://www.youtube.com/@Maths1ly" rel="noopener" hidden><span class="yti" aria-hidden="true"></span><span><b>Want more marks in session 2?</b><br>Watch JEE maths lessons on the Maths Only YouTube channel</span></a>
-    <div class="warn" id="tw" hidden>Above about 99.9 percentile, a few marks move your rank by hundreds. Treat the range as wide.</div>
-   </div>
   </div>
- </div>
-</section>
-
-<style>
-.cv h2{margin-bottom:6px}.cv .fig{margin-top:16px}
-.fig text{font:13px "Source Sans 3",sans-serif;fill:var(--mut)}
-.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:10px}
-.key i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle}
-</style>
-<section class="band cv">
- <div class="in">
-  <h2>Where your marks sit on the curve</h2>
-  <p class="mut" style="margin:0">The shaded band spans the easiest to the toughest shift of January 2026. Above 90 percentile, every 10 marks matters a lot.</p>
-  <div class="fig" id="fg"><svg id="sv" role="img" aria-label="Marks against percentile, with your score marked"></svg></div>
-  <div class="key"><span><i style="background:var(--fill)"></i>Easiest to toughest shift</span><span><i style="background:var(--ink);height:3px"></i>Average shift</span><span><i style="background:var(--acc);border-radius:50%;width:10px"></i>Your marks</span></div>
   <aside class="next n-boards"><p>Rank sorted? Make sure your board marks let you claim the seat.</p><a href="class-12-marks-for-jee.html">Check the 75% rule →</a></aside>
  </div>
 </section>
@@ -190,7 +195,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
   <p class="small mut" style="margin-top:28px">Source: shift-wise and band tables compiled by Careers360 from January 2026 analysis; these are compiled estimates, not official NTA data. JEE Main 2027 session 1 runs January 20–24 and 28, 2027.</p>
  </div>
 </section>
-<footer class="band" style="padding-block:20px"><div class="in">Estimates only. Your official percentile and rank are on the NTA scorecard. · JEE maths lessons: <a href="https://www.youtube.com/@Maths1ly" rel="noopener" style="color:inherit">Maths Only on YouTube</a> · <a href="privacy.html" style="color:inherit">Privacy</a></div></footer>
+<footer class="band" style="padding-block:20px"><div class="in">PlusMinus. Estimates only. Your official percentile and rank are on the NTA scorecard. · JEE maths lessons: <a href="https://www.youtube.com/@Maths1ly" rel="noopener" style="color:inherit">Maths Only on YouTube</a> · <a href="about.html" style="color:inherit">About</a> · <a href="privacy.html" style="color:inherit">Privacy</a></div></footer>
 
 <script>
 {
@@ -247,9 +252,9 @@ function draw(){
  const ms=[];for(let m=x0;m<=300;m+=2)ms.push(m);
  const up=ms.map(m=>`${X(m)},${Y(pct(m,TYPE[2]))}`),dn=ms.map(m=>`${X(m)},${Y(pct(m,TYPE[0]))}`).reverse();
  g+=`<polygon points="${up.concat(dn).join(' ')}" fill="var(--fill)"/>`;
- g+=`<polyline points="${ms.map(m=>`${X(m)},${Y(pct(m,TYPE[d]))}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ g+=`<polyline points="${ms.map(m=>`${X(m)},${Y(pct(m,TYPE[d]))}`).join(' ')}" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round"/>`;
  const m=shown?Math.min(300,Math.max(0,shown.m)):-1,dd=shown?shown.d:d;
- if(m>=x0){const p=pct(m,TYPE[dd]);g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(p)}" y2="${H-B}" stroke="var(--acc)" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(p)}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/>`}
+ if(m>=x0){const p=pct(m,TYPE[dd]),cx=X(m),cy=Y(p),lx=Math.min(Math.max(cx,L+24),W-R-24);g+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-B}" stroke="var(--brand)" stroke-opacity=".45" stroke-dasharray="4 4"/><circle cx="${cx}" cy="${cy}" r="9" fill="var(--hi)" stroke="var(--ink)" stroke-width="2.5"/>${cy<T+34?`<text class="you" x="${cx-16}" y="${cy+5}" text-anchor="end">You</text>`:`<text class="you" x="${lx}" y="${cy-16}" text-anchor="middle">You</text>`}`}
  if(false){const p=pct(m,TYPE[d]);g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(p)}" y2="${H-B}" stroke="var(--acc)" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(p)}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/>`}
  g+=`<text x="${W-R}" y="${H-B-8}" text-anchor="end">marks →</text>`;
  sv.innerHTML=g;

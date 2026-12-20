@@ -1,4 +1,4 @@
-# JEE Main Rank Predictor
+# PlusMinus: JEE Main Rank Predictor
 
 > Free estimates of JEE Main percentile and All India Rank from raw marks out of 300. Built from January 2026 shift-wise marks-vs-percentile data compiled by Careers360. Estimates, not official NTA data.
 

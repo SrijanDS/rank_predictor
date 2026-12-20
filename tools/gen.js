@@ -17,19 +17,28 @@ const YT = 'https://www.youtube.com/@Maths1ly';
 const MENU = [
   ['jee', 'JEE Main', [['./', 'Rank predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'How normalisation works']]],
   ['boards', 'Class 12 boards', [['class-12-marks-for-jee.html', 'The 75% rule for JEE'], ['cbse-class-12-maths-2026-solutions.html', 'Class 12 Maths 2026 videos']]],
-  ['util', 'Plan your year', [['exam-dates-2027.html', 'Exam dates 2027']]],
+  ['util', 'Plan your year', [['exam-dates-2027.html', 'Exam dates 2027'], ['about.html', 'About PlusMinus']]],
   ['notes', 'From the classroom', [['teachers-notes.html', "Teacher's notes: 3-minute reads"]]],
   ['yt', 'YouTube', [[YT, 'Maths Only channel']]]
 ];
 const ALL = MENU.flatMap(([s, , links]) => links.map(([h, t]) => [h, t, s]));
 function navHtml(file) {
   const groups = MENU.map(([s, name, links]) => `<div class="grp g-${s}"><b><i></i>${name}</b>${links.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}${h.startsWith('http') ? ' rel="noopener"' : ''}>${t}</a>`).join('')}</div>`).join('');
-  return `<nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./">JEE Rank Predictor</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><details class="menu"><summary>Menu</summary><div class="panel">${groups}</div></details></div></nav>`;
+  return `<nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./" aria-label="PlusMinus home"><span class="mark" aria-hidden="true">±</span>PlusMinus</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button><details class="menu"><summary>Menu</summary><div class="panel">${groups}</div></details></div></nav>`;
 }
 const nextHtml = ([line, href, label, s]) => `<aside class="next n-${s}"><p>${line}</p><a href="${href}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${label} →</a></aside>`;
 const ANALYTICS = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f12c620cbd52434f822d3e0490e10223"}'></script><!-- End Cloudflare Web Analytics -->`;
-const CLOSE = `<script>{const m=document.querySelector('.menu');document.addEventListener('click',e=>{if(m&&m.open&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m)m.open=false})}</script>`;
+const CLOSE = `<script>{const m=document.querySelector('.menu');document.addEventListener('click',e=>{if(m&&m.open&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m)m.open=false});
+const r=document.documentElement,b=document.getElementById('themeBtn'),mq=matchMedia('(prefers-color-scheme: dark)');
+const cur=()=>r.dataset.theme||(mq.matches?'dark':'light');
+const sync=()=>{const d=cur()==='dark';if(b){b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.dataset.mode=d?'dark':'light'}window.dispatchEvent(new Event('themechange'))};
+if(b)b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pm-theme',n)}catch(e){}sync()});
+mq.addEventListener&&mq.addEventListener('change',sync);sync()}</script>`;
+const EARLY = `<script>try{var t=localStorage.getItem('pm-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>`;
+const SECTION_LABEL = { jee: 'JEE Main', boards: 'Class 12 boards', notes: 'From the classroom', util: 'Plan your year' };
 function page({ file, title, desc, h1, lede, body, faq = [], extraLd = [], script = '', section = 'jee', next, kicker = '', note = '', ogType = 'article', head = '' }) {
+  kicker = kicker || SECTION_LABEL[section] || '';
+  const fullTitle = `${title} | PlusMinus`;
   const ld = [...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []), ...extraLd];
   const more = ALL.filter(([h]) => h !== file && !h.startsWith('http')).slice(0, 7).map(([h, t, s]) => `<a href="${h}">${t}</a>`).join('') + `<a class="yt-link" href="${YT}" rel="noopener">JEE maths lessons on YouTube</a>`;
   const out = `<!DOCTYPE html>
@@ -37,16 +46,19 @@ function page({ file, title, desc, h1, lede, body, faq = [], extraLd = [], scrip
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
+<title>${fullTitle}</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${BASE}${file}">
-<meta property="og:title" content="${title}">
+<meta property="og:title" content="${fullTitle}">
+<meta property="og:site_name" content="PlusMinus">
 <meta property="og:description" content="${desc}">
 <meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${BASE}${file}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="site.css">
+${EARLY}
 ${head}
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head>
@@ -61,7 +73,7 @@ ${faq.length ? `<h2>Common questions</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3><
 <div class="more">${more}</div>
 </div></main>
 ${script}
-<footer><div class="in">${note ? note + ' ' : ''}Last updated ${TODAY}. <a href="${YT}" rel="noopener">Maths Only on YouTube</a> · <a href="privacy.html">Privacy</a></div></footer>
+<footer><div class="in">${note ? note + ' ' : ''}PlusMinus · last updated ${TODAY}. <a href="${YT}" rel="noopener">Maths Only on YouTube</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></div></footer>
 ${CLOSE}
 ${ANALYTICS}
 </body>
@@ -406,7 +418,7 @@ const STONES_SVG = `<svg viewBox="0 0 800 480" role="img" aria-labelledby="st-t"
 <text x="600" y="456" text-anchor="middle" font-family="Source Sans 3, system-ui, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Said no to the chisel</text>
 </svg>`;
 const STORY_CSS = `<style>
-.s-notes{--ill-sky:light-dark(#efe7f8,#241a38);--ill-niche:light-dark(#d9c7ee,#3a2a57);--ill-floor:light-dark(#4a2a6e,#2a1a40);--ill-mark:light-dark(#4a2a6e,#c3a0ee)}
+.s-notes{--ill-sky:light-dark(#f1edfb,#211a3a);--ill-niche:light-dark(#ddd3f6,#33285a);--ill-floor:light-dark(#4b2fa6,#2a1d5e);--ill-mark:light-dark(#4b2fa6,#b39dff)}
 figure.art{margin:28px 0 0}figure.art svg{width:100%;height:auto;display:block;border-radius:12px}
 figure.art figcaption{color:var(--mut);font-size:15px;margin-top:8px}
 .story{font:19px/1.75 "Source Serif 4",Georgia,serif;max-width:64ch}
@@ -460,7 +472,7 @@ for (const s of STORIES) {
     body: `<figure class="art">${s.svg}<figcaption>Same hill, same rock, same sculptor. One stone said yes to the chisel.</figcaption></figure>
 ${s.html}`,
     next: ['Ready to pick up the chisel? See exactly how many marks your target needs.', 'jee-main-marks-vs-percentile.html', 'See marks needed', 'jee'],
-    extraLd: [{ '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: TODAY, author: { '@type': 'Person', name: 'Maths Only' }, mainEntityOfPage: BASE + s.slug }]
+    extraLd: [{ '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: TODAY, author: { '@type': 'Organization', name: 'PlusMinus' }, mainEntityOfPage: BASE + s.slug }]
   });
 }
 page({
@@ -475,15 +487,48 @@ page({
   next: ['Story read. Now put a number on your goal.', './', 'Open the rank predictor', 'jee']
 });
 
+
+// ---------- About ----------
+page({
+  file: 'about.html', section: 'util', ogType: 'website', kicker: 'About',
+  title: 'About PlusMinus',
+  desc: 'PlusMinus is a free site for JEE and Class 12 students, made by a maths teacher: a rank predictor, exam dates, board rules and short reads on exam mindset.',
+  h1: 'Every mark counts. That is the whole idea.',
+  lede: 'PlusMinus is a free site for JEE and Class 12 students, made by a maths teacher who has spent ten years in JEE classrooms.',
+  body: `<div class="answer"><p><b>In one line:</b> honest numbers and calm advice for the JEE season, with no sign-up, no phone number and no sales calls.</p></div>
+<h2>Why the name</h2>
+<p>In JEE Main, every answer is worth <b>+4</b> if right and <b>−1</b> if wrong. That ± is the exam in one symbol: a few careful marks decide percentiles, ranks and colleges. The site is built around making each of those marks count.</p>
+<h2>What you will find here</h2>
+<ul>
+<li><a href="./">Rank predictor</a>: enter your raw marks, see your expected percentile and All India Rank on the curve.</li>
+<li><a href="jee-main-marks-vs-percentile.html">Marks vs percentile</a> and <a href="jee-main-percentile-vs-rank.html">percentile vs rank</a> tables, and <a href="nta-normalisation-explained.html">how NTA normalisation works</a>.</li>
+<li><a href="exam-dates-2027.html">Exam dates 2027</a>: JEE Main, JEE Advanced, CBSE boards and other engineering exams in one place.</li>
+<li><a href="class-12-marks-for-jee.html">The 75% rule</a> and <a href="cbse-class-12-maths-2026-solutions.html">Class 12 Maths video solutions</a>, because board marks decide whether you can claim your seat.</li>
+<li><a href="teachers-notes.html">Teacher's notes</a>: three-minute reads on effort, pressure and habits, from classrooms and from working life.</li>
+</ul>
+<h2>How the numbers are made</h2>
+<p>The predictions are estimates built from published January 2026 shift-wise data, and every page says so. NTA's official percentile and rank are on your scorecard; this site helps you understand where you are likely to stand before that, and what to do next.</p>
+<h2>What this site will not do</h2>
+<ul>
+<li>Ask for your name, phone number or email.</li>
+<li>Send your marks anywhere. The calculation runs on your own device.</li>
+<li>Pretend an estimate is official.</li>
+</ul>
+<p>The details are on the <a href="privacy.html">privacy page</a>.</p>
+<h2>Videos</h2>
+<p>Maths lessons and board-paper solutions are on the <a href="${YT}" rel="noopener">YouTube channel</a>.</p>`,
+  next: ['Seen enough? Put your own marks on the curve.', './', 'Open the rank predictor', 'jee']
+});
+
 // ---------- sitemap, robots, llms.txt ----------
-const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html', 'privacy.html', 'teachers-notes.html', ...STORIES.map(s => s.slug)];
+const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html', 'privacy.html', 'about.html', 'teachers-notes.html', ...STORIES.map(s => s.slug)];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(dir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
-fs.writeFileSync(path.join(dir, 'llms.txt'), `# JEE Main Rank Predictor
+fs.writeFileSync(path.join(dir, 'llms.txt'), `# PlusMinus: JEE Main Rank Predictor
 
 > Free estimates of JEE Main percentile and All India Rank from raw marks out of 300. Built from January 2026 shift-wise marks-vs-percentile data compiled by Careers360. Estimates, not official NTA data.
 
