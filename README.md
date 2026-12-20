@@ -15,6 +15,7 @@ Free tool that estimates a JEE Main NTA percentile and All India Rank from raw m
 | `cbse-class-12-maths-2026-solutions.html` | Section A (Q1–Q20) video solutions for the CBSE Class 12 Maths 2026 paper from the Maths Only channel, plus the 75% / top 20 percentile admission rule. |
 | `class-12-marks-for-jee.html` | The 75% rule: Class 12 marks needed for NIT/IIIT/IIT admission, by category, with examples. |
 | `exam-dates-2027.html` | 2027 exam dates directory (JEE Main, JEE Advanced, CBSE Class 12, BITSAT, VITEEE, MHT CET, COMEDK) with status, official links and days-to-go. Re-check dates when bodies publish notices. |
+| `privacy.html` | Privacy page: no sign-up, marks stay on the device (localStorage), hosting and font services disclosed. **Update before adding ads or analytics.** |
 | `site.css` | Shared styles for the explainer pages. |
 
 ## Data and discovery files
@@ -43,6 +44,7 @@ The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from
 
 ## Changelog
 
+- **20 Dec 2026:** Privacy page, footer links to it, and a trust line under the calculator button.
 - **19 Dec 2026:** Exam dates 2027 directory and Class 12 marks (75% rule) pages; shorter menu labels.
 - **19 Dec 2026:** CBSE Class 12 Maths 2026 solutions page (links open each video via a channel search until direct links are added).
 - **19 Dec 2026:** Links to the Maths Only YouTube channel (menu, footer, a box under the calculator result, Keep reading).

@@ -45,7 +45,7 @@ ${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}
 <div class="more">${NAV.filter(([h]) => h !== file).map(([h, t]) => `<a href="${h}">${h === './' ? 'Open the rank predictor' : t}</a>`).join('')}<a href="${YT}" rel="noopener">JEE maths lessons on YouTube (Maths Only)</a></div>
 </div></main>
 ${script}
-<footer><div class="in">Estimates only, last updated ${TODAY}. Based on January 2026 shift-wise data compiled by Careers360, not official NTA data. Your official percentile and rank are on the NTA scorecard. JEE maths lessons: <a href="${YT}" rel="noopener">Maths Only on YouTube</a>.</div></footer>
+<footer><div class="in">Estimates only, last updated ${TODAY}. Based on January 2026 shift-wise data compiled by Careers360, not official NTA data. Your official percentile and rank are on the NTA scorecard. JEE maths lessons: <a href="${YT}" rel="noopener">Maths Only on YouTube</a>. <a href="privacy.html">Privacy</a>.</div></footer>
 </body>
 </html>
 `;
@@ -292,8 +292,42 @@ page({
 <script>{const t=new Date();t.setHours(0,0,0,0);for(const e of document.querySelectorAll('.days')){const[y,m,d]=e.dataset.d.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-t)/864e5);e.textContent=n>1?n+' days to go':n===1?'Tomorrow':n===0?'Today':'Started';}}</script>`
 });
 
+
+// ---------- Privacy ----------
+page({
+  file: 'privacy.html',
+  title: 'Privacy',
+  desc: 'How the JEE Rank Predictor handles your data: no sign-up, no phone number, and your marks stay on your device.',
+  h1: 'Privacy',
+  lede: 'Short version: no sign-up, no phone number, and the marks you enter never leave your device.',
+  body: `<div class="answer"><p><b>In plain words:</b> this site does not ask for your name, phone number or email. The rank calculation runs inside your own browser, so your marks are never sent to us or anyone else.</p></div>
+<h2>What this site does not collect</h2>
+<ul>
+<li>No accounts, sign-ups or log-ins.</li>
+<li>No forms that send your details anywhere.</li>
+<li>No cookies, no advertising and no visitor analytics at present.</li>
+</ul>
+<h2>What stays on your device</h2>
+<p>To save you retyping, the calculator remembers the last marks and shift type you entered, using your browser's local storage. This stays on your phone or computer and is never sent to us. To clear it, clear this site's data in your browser settings.</p>
+<h2>Services the site relies on</h2>
+<ul>
+<li><b>Hosting:</b> the site is hosted on GitHub Pages. Like any web host, GitHub may record technical details such as your IP address when you visit, under GitHub's own privacy statement.</li>
+<li><b>Fonts:</b> text styles load from Google Fonts, so Google receives a request from your browser when a page opens.</li>
+<li><b>Links:</b> links to YouTube and to official exam websites take you to those sites, which have their own privacy policies.</li>
+</ul>
+<h2>If this changes</h2>
+<p>If the site later adds advertising (such as Google AdSense) or visitor analytics, this page will be updated first, to explain what those services collect, how cookies are used and how you can opt out.</p>
+<h2>Contact</h2>
+<p>Questions about this page can be sent through the <a href="${YT}" rel="noopener">Maths Only YouTube channel</a>.</p>
+<p class="small">Last updated ${TODAY}.</p>`,
+  faq: [
+    ['Does the rank predictor store my marks?', 'Only in your own browser, on your own device, so you do not have to retype them. They are never sent to the site owner.'],
+    ['Do I need to give my phone number?', 'No. The site never asks for a phone number, email or name.']
+  ]
+});
+
 // ---------- sitemap, robots, llms.txt ----------
-const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html'];
+const urls = ['', 'jee-main-marks-vs-percentile.html', 'jee-main-percentile-vs-rank.html', 'nta-normalisation-explained.html', 'cbse-class-12-maths-2026-solutions.html', 'class-12-marks-for-jee.html', 'exam-dates-2027.html', 'privacy.html'];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
