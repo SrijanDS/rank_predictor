@@ -46,6 +46,7 @@ ${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}
 </div></main>
 ${script}
 <footer><div class="in">Estimates only, last updated ${TODAY}. Based on January 2026 shift-wise data compiled by Careers360, not official NTA data. Your official percentile and rank are on the NTA scorecard. JEE maths lessons: <a href="${YT}" rel="noopener">Maths Only on YouTube</a>. <a href="privacy.html">Privacy</a>.</div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f12c620cbd52434f822d3e0490e10223"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `;
@@ -305,18 +306,21 @@ page({
 <ul>
 <li>No accounts, sign-ups or log-ins.</li>
 <li>No forms that send your details anywhere.</li>
-<li>No cookies, no advertising and no visitor analytics at present.</li>
+<li>No cookies and no advertising.</li>
 </ul>
+<h2>Visitor counts</h2>
+<p>The site uses Cloudflare Web Analytics to count visits, for example how many people opened each page and from which country. It does not use cookies, does not track you across other websites and does not identify you. It never sees the marks you enter. Cloudflare processes this under its own privacy policy.</p>
 <h2>What stays on your device</h2>
 <p>To save you retyping, the calculator remembers the last marks and shift type you entered, using your browser's local storage. This stays on your phone or computer and is never sent to us. To clear it, clear this site's data in your browser settings.</p>
 <h2>Services the site relies on</h2>
 <ul>
 <li><b>Hosting:</b> the site is hosted on GitHub Pages. Like any web host, GitHub may record technical details such as your IP address when you visit, under GitHub's own privacy statement.</li>
+<li><b>Visitor counts:</b> Cloudflare Web Analytics, as described above.</li>
 <li><b>Fonts:</b> text styles load from Google Fonts, so Google receives a request from your browser when a page opens.</li>
 <li><b>Links:</b> links to YouTube and to official exam websites take you to those sites, which have their own privacy policies.</li>
 </ul>
 <h2>If this changes</h2>
-<p>If the site later adds advertising (such as Google AdSense) or visitor analytics, this page will be updated first, to explain what those services collect, how cookies are used and how you can opt out.</p>
+<p>If the site later adds advertising (such as Google AdSense) or changes how visits are counted, this page will be updated first, to explain what those services collect, how cookies are used and how you can opt out.</p>
 <h2>Contact</h2>
 <p>Questions about this page can be sent through the <a href="${YT}" rel="noopener">Maths Only YouTube channel</a>.</p>
 <p class="small">Last updated ${TODAY}.</p>`,
