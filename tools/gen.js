@@ -13,6 +13,9 @@ const fi = x => Math.max(1, Math.round(x)).toLocaleString('en-IN');
 const rk = (p, n) => (100 - p) * n / 100;
 
 const YT = 'https://www.youtube.com/@Maths1ly';
+// Contact: no email address in the code. Until the contact form link is added, point to YouTube comments.
+const CONTACT_FORM = '';
+const CONTACT = CONTACT_FORM ? `<a href="${CONTACT_FORM}" rel="noopener">use the contact form</a>` : `leave a comment on any <a href="${YT}" rel="noopener">Maths Only video</a> (a contact form is coming soon)`;
 // Menu groups. Colour family per group: jee = blue, boards = teal, notes = plum, util = slate, yt = red.
 const MENU = [
   ['jee', 'JEE Main', [['./', 'Rank predictor'], ['jee-main-marks-vs-percentile.html', 'Marks vs percentile'], ['jee-main-percentile-vs-rank.html', 'Percentile vs rank'], ['nta-normalisation-explained.html', 'How normalisation works']]],
@@ -24,8 +27,44 @@ const MENU = [
 const ALL = MENU.flatMap(([s, , links]) => links.map(([h, t]) => [h, t, s]));
 function navHtml(file) {
   const groups = MENU.map(([s, name, links]) => `<div class="grp g-${s}"><b><i></i>${name}</b>${links.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}${h.startsWith('http') ? ' rel="noopener"' : ''}>${t}</a>`).join('')}</div>`).join('');
-  return `<nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./" aria-label="PlusMinus home"><span class="mark" aria-hidden="true">±</span>PlusMinus</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button><details class="menu"><summary>Menu</summary><div class="panel">${groups}</div></details></div></nav>`;
+  return `<nav class="nav" aria-label="Site"><div class="in"><a class="brand" href="./" aria-label="PlusMinus home"><span class="mark" aria-hidden="true">±</span>PlusMinus</a><a class="quick ex" href="#explore"><span aria-hidden="true">±</span> Explore</a><a class="quick" href="exam-dates-2027.html">Exam dates</a><button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button><details class="menu"><summary>Menu</summary><div class="panel">${groups}</div></details></div></nav>`;
 }
+// "Explore" site graph: every page is a circle around the ± hub; the current page is lemon.
+// Order = clockwise from the top; keep sections together.
+const GRAPH = [
+  ['./', ['Rank', 'predictor'], 'JEE Main', 'Type your marks out of 300 and see your percentile and All India Rank on the curve.'],
+  ['jee-main-marks-vs-percentile.html', ['Marks vs', 'percentile'], 'JEE Main', 'Every mark from 0 to 300 and its percentile, for easier, average and tougher shifts.'],
+  ['jee-main-percentile-vs-rank.html', ['Percentile', 'vs rank'], 'JEE Main', 'Turn a percentile into an All India Rank, with the formula explained.'],
+  ['nta-normalisation-explained.html', ['How NTA', 'normalises'], 'JEE Main', 'Why a tough shift does not hurt you: how NTA evens out the shifts.'],
+  ['class-12-marks-for-jee.html', ['The 75%', 'rule'], 'Class 12 boards', 'The board marks you need for NITs and IITs: 75%, 65% or the top 20 percentile.'],
+  ['cbse-class-12-maths-2026-solutions.html', ['Class 12', 'videos'], 'Class 12 boards', 'CBSE Class 12 Maths 2026, Section A Q1 to Q20, solved on video.'],
+  ['exam-dates-2027.html', ['Exam', 'dates 2027'], 'Plan your year', 'JEE Main, JEE Advanced, boards, BITSAT, CET and more, with days-to-go countdowns.'],
+  ['about.html', ['About'], 'Plan your year', 'Why PlusMinus exists, how the numbers are made, and how to get in touch.'],
+  ['teachers-notes.html', ["Teacher's", 'notes'], 'From the classroom', 'Three-minute reads on exam mindset, from a JEE maths teacher.'],
+  [YT, ['Lessons on', 'YouTube'], 'YouTube', 'Free JEE maths lessons and board solutions on the Maths Only channel.']
+];
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function exploreHtml(file) {
+  const C = 172, R = 132, NR = 39, n = GRAPH.length;
+  const pos = GRAPH.map((_, i) => { const a = (-90 + 360 / n * i) * Math.PI / 180; return [+(C + R * Math.cos(a)).toFixed(1), +(C + R * Math.sin(a)).toFixed(1)]; });
+  const here = file === './' ? '#calc' : '#main';
+  let lines = pos.map(([x, y]) => `<line class="sg-e" x1="${C}" y1="${C}" x2="${x}" y2="${y}"/>`).join('');
+  const nodes = GRAPH.map(([h, l, s, d], i) => {
+    const cur = h === file, [x, y] = pos[i], ext = h.startsWith('http');
+    const t = l.map((w, k) => `<text x="${x}" y="${(y + (k - (l.length - 1) / 2) * 14 + 4.5).toFixed(1)}">${esc(w)}</text>`).join('');
+    return `<a class="sg-n${cur ? ' cur' : ''}" href="${cur ? here : h}"${ext ? ' rel="noopener"' : ''} data-t="${esc(l.join(' '))}" data-s="${esc(s)}" data-d="${esc(d)}" data-h="${cur ? here : h}"${cur ? ' aria-current="page"' : ''}><circle cx="${x}" cy="${y}" r="${NR}"/>${t}</a>`;
+  }).join('');
+  const ci = GRAPH.findIndex(g => g[0] === file), c = GRAPH[ci] || GRAPH[0];
+  return `<section class="explore" id="explore" aria-labelledby="ex-h"><div class="in">
+<h2 id="ex-h">Explore PlusMinus</h2>
+<p class="ex-sub">Every page on the site.${ci >= 0 ? ' You are on the lemon one.' : ''} Tap a circle to see what it holds.</p>
+<div class="sg-wrap"><svg class="sg" viewBox="0 0 344 360" role="group" aria-label="Map of every page on PlusMinus">${lines}<g class="sg-hub" aria-hidden="true"><circle cx="${C}" cy="${C}" r="44"/><text x="${C}" y="${C + 13}">±</text><circle class="dot" cx="${C + 29}" cy="${C - 29}" r="8"/></g>${nodes}</svg>
+<div class="sg-info" aria-live="polite" aria-atomic="true"><span class="sg-sec">${esc(c[2])}</span><b class="sg-t">${esc(c[1].join(' '))}</b><p class="sg-d">${esc(c[3])}</p><a class="sg-go" href="${ci >= 0 ? here : c[0]}">${ci >= 0 ? 'You are here. Keep reading ↓' : 'Open this page →'}</a></div></div>
+</div></section>`;
+}
+const EXPLORE_JS = `<script>{const w=document.getElementById('explore');if(w){const ns=[...w.querySelectorAll('.sg-n')],f=w.querySelector('.sg-info'),touch=matchMedia('(hover: none)');let pt='',sel=w.querySelector('.sg-n.cur');
+const show=n=>{ns.forEach(x=>x.classList.toggle('sel',x===n));sel=n;f.querySelector('.sg-sec').textContent=n.dataset.s;f.querySelector('.sg-t').textContent=n.dataset.t;f.querySelector('.sg-d').textContent=n.dataset.d;const g=f.querySelector('.sg-go');g.href=n.dataset.h;const c=n.classList.contains('cur');g.textContent=c?'You are here. Keep reading ↓':'Open this page →';if(n.getAttribute('rel'))g.rel='noopener';else g.removeAttribute('rel')};
+ns.forEach(n=>{n.addEventListener('pointerdown',e=>{pt=e.pointerType});n.addEventListener('mouseenter',()=>{if(pt!=='touch')show(n)});n.addEventListener('focus',()=>{if(pt!=='touch')show(n)});n.addEventListener('keydown',()=>{pt=''});n.addEventListener('click',e=>{if((pt==='touch'||touch.matches)&&sel!==n){e.preventDefault();show(n)}})})}}</script>`;
 const nextHtml = ([line, href, label, s]) => `<aside class="next n-${s}"><p>${line}</p><a href="${href}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${label} →</a></aside>`;
 const ANALYTICS = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f12c620cbd52434f822d3e0490e10223"}'></script><!-- End Cloudflare Web Analytics -->`;
 const CLOSE = `<script>{const m=document.querySelector('.menu');document.addEventListener('click',e=>{if(m&&m.open&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m)m.open=false});
@@ -65,13 +104,15 @@ ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
 <body class="s-${section}">
 ${navHtml(file)}
 <header class="hero"><div class="in">${kicker ? `<p class="kicker">${kicker}</p>` : ''}<h1>${h1}</h1><p>${lede}</p></div></header>
-<main><div class="in">
+<main id="main"><div class="in">
 ${body}
 ${next ? nextHtml(next) : ''}
 ${faq.length ? `<h2>Common questions</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}` : ''}
 <h2>More on the site</h2>
 <div class="more">${more}</div>
 </div></main>
+${exploreHtml(file)}
+${EXPLORE_JS}
 ${script}
 <footer><div class="in">${note ? note + ' ' : ''}PlusMinus · last updated ${TODAY}. <a href="${YT}" rel="noopener">Maths Only on YouTube</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></div></footer>
 ${CLOSE}
@@ -88,6 +129,7 @@ const JEE_NOTE = 'Estimates based on January 2026 shift-wise data compiled by Ca
   const ip = path.join(dir, 'index.html');
   let ih = fs.readFileSync(ip, 'utf8');
   ih = ih.replace(/<!--nav-->[\s\S]*?<!--\/nav-->/, `<!--nav-->${navHtml('./')}${CLOSE}<!--/nav-->`);
+  ih = ih.replace(/<!--explore-->[\s\S]*?<!--\/explore-->/, `<!--explore-->${exploreHtml('./')}${EXPLORE_JS}<!--/explore-->`);
   fs.writeFileSync(ip, ih);
 }
 
@@ -367,7 +409,7 @@ page({
 <h2>If this changes</h2>
 <p>If the site later adds advertising (such as Google AdSense) or changes how visits are counted, this page will be updated first, to explain what those services collect, how cookies are used and how you can opt out.</p>
 <h2>Contact</h2>
-<p>Questions about this page: <a href="mailto:mathsbysrijan@gmail.com">mathsbysrijan@gmail.com</a></p>
+<p>Questions about this page: ${CONTACT}.</p>
 <p class="small">Last updated ${TODAY}.</p>`,
   faq: [
     ['Does the rank predictor store my marks?', 'Only in your own browser, on your own device, so you do not have to retype them. They are never sent to the site owner.'],
@@ -518,7 +560,7 @@ page({
 <h2>Videos</h2>
 <p>Maths lessons and board-paper solutions are on the <a href="${YT}" rel="noopener">YouTube channel</a>.</p>
 <h2>Contact</h2>
-<p>Questions, corrections or a story you would like to share: <a href="mailto:mathsbysrijan@gmail.com">mathsbysrijan@gmail.com</a></p>`,
+<p>Questions, corrections or a story you would like to share: ${CONTACT}.</p>`,
   next: ['Seen enough? Put your own marks on the curve.', './', 'Open the rank predictor', 'jee']
 });
 

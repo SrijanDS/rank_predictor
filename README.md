@@ -51,6 +51,10 @@ Name **PlusMinus**, sign **±** in a violet rounded square (`favicon.svg`). Plan
 
 Every page has the same menu: the PlusMinus name and ± mark, an "Exam dates" shortcut, and a **Menu** button that opens a grouped panel (JEE Main · Class 12 boards · Plan your year · From the classroom · YouTube). The menu is defined once in `MENU` in `tools/gen.js`; the build also writes it into `index.html` between the `<!--nav-->` markers.
 
+## Explore graph
+
+A map of every page: violet circles round a ± hub, the current page in lemon. Tapping (phones) or hovering (laptops) a circle shows what the page holds, with an "Open this page" button; a second tap opens it. It is defined once in `GRAPH` in `tools/gen.js` (link, label lines, section, one-line description). On `index.html` it is the first section (written between the `<!--explore-->` markers); on every other page it sits above the footer. The "± Explore" link in the top bar jumps to it. A single ring fits about 12 pages; beyond that, split it into section clusters.
+
 ## Adding a story
 
 Stories live in the `STORIES` list in `tools/gen.js` (slug, title, theme, minutes, summary, illustration SVG, story HTML). Each gets its own page and a card on `teachers-notes.html`. Run `node tools/gen.js .` and commit.
@@ -72,7 +76,8 @@ The explainer pages, data files, `sitemap.xml` and `llms.txt` are generated from
 
 ## Changelog
 
-- **20 Dec 2026:** Contact email (mathsbysrijan@gmail.com) on the About and Privacy pages.
+- **21 Dec 2026:** Explore graph: every page as a violet circle round the ± hub, current page in lemon, tap or hover for what each page holds. First thing on the landing page, at the bottom of every other page, and a "± Explore" link in the top bar. Contact is no longer an email address in the code: it points to YouTube comments until a contact form link is set in `CONTACT_FORM`.
+- **20 Dec 2026:** Contact details on the About and Privacy pages.
 - **20 Dec 2026:** Rebrand to PlusMinus: Violet + Lemon palette, ± mark and favicon, graph-first calculator (curve on top, "You" dot after pressing), light/dark switch on every page, About page.
 - **20 Dec 2026:** Colour guide (JEE blue, boards teal, stories plum, utility slate, YouTube red); grouped Menu on every page; next-step cue at the end of every page; Teacher's notes section with story 1, The Two Stones.
 - **20 Dec 2026:** Cloudflare Web Analytics (cookieless visit counts) on every page; privacy page updated to say so.
